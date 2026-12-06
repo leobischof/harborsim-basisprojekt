@@ -120,11 +120,17 @@ namespace HarborSim
                 task.StartTask(selected, _currentTime);
                 _pendingTasks.RemoveAt(index);
                 _runningTasks.Add(task);
-                PrintTaskEvent("START", task);
 
+                // Laut Flussdiagramm wird der Dockplatz belegt, bevor der Start ausgegeben wird
+                int dockNumber = 0;
                 if (task.Type == TaskType.Docking)
                 {
-                    AddShipToDock(task.Ship);
+                    dockNumber = AddShipToDock(task.Ship);
+                }
+                PrintTaskEvent("START", task);
+                if (dockNumber > 0)
+                {
+                    Console.WriteLine($"       -> {task.Ship.Name} liegt an Dock {dockNumber}");
                 }
             }
         }
@@ -261,16 +267,15 @@ namespace HarborSim
             return false;
         }
 
-        // Setzt das Schiff in das erste freie Dock.
-        private void AddShipToDock(Ship ship)
+        // Setzt das Schiff in das erste freie Dock und gibt die Docknummer zurück (ab 1).
+        private int AddShipToDock(Ship ship)
         {
             for (int i = 0; i < _dockedShips.Length; i++)
             {
                 if (_dockedShips[i] == null)
                 {
                     _dockedShips[i] = ship;
-                    Console.WriteLine($"       -> {ship.Name} liegt an Dock {i + 1}");
-                    return;
+                    return i + 1;
                 }
             }
             throw new InvalidOperationException("Kein freies Dock vorhanden.");

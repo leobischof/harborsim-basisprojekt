@@ -136,7 +136,7 @@ der Commit zeigt, in welchem Schritt die Stelle entstanden ist.
 | String-Interpolation, rechtsbündig | `f"{x:>2}"` | [Program.cs:208](HarborSim/Program.cs#L208) | `{i + 1,2}` | a104009 |
 | Datum formatieren | `strftime` | [Harbor.cs:61](HarborSim/Simulation/Harbor.cs#L61) | `{_startTime:dddd, dd.MM.yyyy HH:mm}` | a104009 |
 | DateTime + TimeSpan | `datetime + timedelta` | [Task.cs:38](HarborSim/Simulation/Task.cs#L38) | `EndTime = startTime + GetDuration();` | 107b210 |
-| DateTime − DateTime | `datetime - datetime` | [Harbor.cs:212](HarborSim/Simulation/Harbor.cs#L212) | `TimeSpan duration = _currentTime - _startTime;` | 2ba16c1 |
+| DateTime − DateTime | `datetime - datetime` | [Harbor.cs:218](HarborSim/Simulation/Harbor.cs#L218) | `TimeSpan duration = _currentTime - _startTime;` | 2ba16c1 |
 | Konsole lesen | `input()` | [Program.cs:116](HarborSim/Program.cs#L116) | `string line = Console.ReadLine();` | a104009 |
 
 ### UE04 · Verzweigungen, Arrays, Klassen
@@ -144,7 +144,7 @@ der Commit zeigt, in welchem Schritt die Stelle entstanden ist.
 | Thema | Python | Fundstelle | Code | Commit |
 | --- | --- | --- | --- | --- |
 | Array anlegen | `[None] * n` | [Harbor.cs:34](HarborSim/Simulation/Harbor.cs#L34) | `_dockedShips = new Ship[dockCount];` | 3ddf69c |
-| Array-Element prüfen (null = frei) | `is None` | [Harbor.cs:269](HarborSim/Simulation/Harbor.cs#L269) | `if (_dockedShips[i] == null)` | f81001b |
+| Array-Element prüfen (null = frei) | `is None` | [Harbor.cs:275](HarborSim/Simulation/Harbor.cs#L275) | `if (_dockedShips[i] == null)` | f81001b |
 | 2D-Array | Liste von Listen | [SkillMatrix.cs:19](HarborSim/Staff/SkillMatrix.cs#L19) | `private int[,] _matrix;` | 3ddf69c |
 | 2D-Array Zugriff | `m[i][j]` | [SkillMatrix.cs:38](HarborSim/Staff/SkillMatrix.cs#L38) | `_matrix[(int)skillType, (int)skillLevel] += count;` | e9f3933 |
 | enum | `class SkillType(Enum)` | [SkillType.cs:7](HarborSim/Staff/SkillType.cs#L7) | `public enum SkillType` | 2b62f87 |
