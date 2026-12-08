@@ -10,37 +10,52 @@ namespace HarborSim
     // Namespace nicht mit "using" einbinden, ist hier immer unser HarborSim.Task gemeint.
     public class Task
     {
-        public TaskType Type { get; private set; }
-        public Ship Ship { get; private set; }
-        public List<Worker> Workers { get; private set; }
-        public DateTime StartTime { get; private set; }
-        public DateTime EndTime { get; private set; }
+        private TaskType _type;
+        private Ship _ship;
+        private List<Worker> _workers;
+        private DateTime _startTime;
+        private DateTime _endTime;
 
         public Task(TaskType type, Ship ship)
         {
-            Type = type;
-            Ship = ship;
-            Workers = new List<Worker>();
+            _type = type;
+            _ship = ship;
+            _workers = new List<Worker>();
+        }
+
+        public TaskType GetTaskType()
+        {
+            return _type;
+        }
+
+        public Ship GetShip()
+        {
+            return _ship;
+        }
+
+        public DateTime GetEndTime()
+        {
+            return _endTime;
         }
 
         // Die Dauer kennt das Schiff, nicht der Task.
         public TimeSpan GetDuration()
         {
-            return Ship.GetDuration(Type);
+            return _ship.GetDuration(_type);
         }
 
         // Start laut Flowchart "Task-Lebenszyklus".
         public void StartTask(List<Worker> workers, DateTime startTime)
         {
-            Workers = workers;
-            StartTime = startTime;
+            _workers = workers;
+            _startTime = startTime;
             // DateTime + TimeSpan = neuer Zeitpunkt (Python: datetime + timedelta)
-            EndTime = startTime + GetDuration();
+            _endTime = startTime + GetDuration();
 
             // Schiff wird beschäftigt (und beim Docking angedockt)
-            Ship.StartTask(Type);
+            _ship.StartTask(_type);
             // Erst jetzt werden die Mitarbeiter beschäftigt
-            foreach (Worker worker in Workers)
+            foreach (Worker worker in _workers)
             {
                 worker.StartTask();
             }
@@ -50,44 +65,44 @@ namespace HarborSim
         // Das Freigeben des Docks erledigt vorher der Hafen.
         public void EndTask()
         {
-            if (Type == TaskType.Loading)
+            if (_type == TaskType.Loading)
             {
-                Ship.Load();
+                _ship.Load();
             }
-            else if (Type == TaskType.Undocking)
+            else if (_type == TaskType.Undocking)
             {
-                Ship.Undock();
+                _ship.Undock();
             }
 
-            foreach (Worker worker in Workers)
+            foreach (Worker worker in _workers)
             {
                 worker.EndTask();
             }
-            Ship.EndTask();
+            _ship.EndTask();
         }
 
         // Beispiel: "Loading   | Baltic Venture | 06:30-07:12 | Elias, Freya"
-        // {Type,-9} = linksbündig auf 9 Zeichen auffüllen (Python: f"{type:<9}")
+        // {_type,-9} = linksbündig auf 9 Zeichen auffüllen (Python: f"{type:<9}")
         public string GetDescription()
         {
-            string description = $"{Type,-9} | {Ship.Name}";
+            string description = $"{_type,-9} | {_ship.GetName()}";
 
             // Noch nicht gestartet -> keine Zeiten und kein Personal
-            if (Workers.Count == 0)
+            if (_workers.Count == 0)
             {
                 return description;
             }
 
             string names = "";
-            foreach (Worker worker in Workers)
+            foreach (Worker worker in _workers)
             {
                 if (names != "")
                 {
                     names += ", ";
                 }
-                names += worker.Name;
+                names += worker.GetName();
             }
-            return $"{description} | {StartTime:HH:mm}-{EndTime:HH:mm} | {names}";
+            return $"{description} | {_startTime:HH:mm}-{_endTime:HH:mm} | {names}";
         }
     }
 }

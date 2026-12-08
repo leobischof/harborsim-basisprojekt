@@ -22,26 +22,23 @@ namespace HarborSim
 
         // Basisbedarf an Hafenarbeitern + Passagierkoordinatoren:
         // je angefangene 750 Passagiere einer, über 1000 einer qualifiziert, über 2500 einer Experte.
-        public override SkillMatrix LoadingStaff
+        public override SkillMatrix GetLoadingStaff()
         {
-            get
+            SkillMatrix staff = base.GetLoadingStaff();
+            int count = (int)Math.Ceiling(_passengerNumber / 750.0);
+
+            SkillLevel leaderLevel = SkillLevel.Beginner;
+            if (_passengerNumber > 2500)
             {
-                SkillMatrix staff = base.LoadingStaff;
-                int count = (int)Math.Ceiling(_passengerNumber / 750.0);
-
-                SkillLevel leaderLevel = SkillLevel.Beginner;
-                if (_passengerNumber > 2500)
-                {
-                    leaderLevel = SkillLevel.Expert;
-                }
-                else if (_passengerNumber > 1000)
-                {
-                    leaderLevel = SkillLevel.Qualified;
-                }
-
-                AddStaffWithLeader(staff, SkillType.PassengerCoordinator, count, leaderLevel);
-                return staff;
+                leaderLevel = SkillLevel.Expert;
             }
+            else if (_passengerNumber > 1000)
+            {
+                leaderLevel = SkillLevel.Qualified;
+            }
+
+            AddStaffWithLeader(staff, SkillType.PassengerCoordinator, count, leaderLevel);
+            return staff;
         }
 
         // Ladezeit: 15 Minuten + Passagiere / 50, auf ganze Minuten aufgerundet.
@@ -61,11 +58,11 @@ namespace HarborSim
 
         public override void Load()
         {
-            if (!IsDocked)
+            if (!GetIsDocked())
             {
-                throw new InvalidOperationException($"{Name} ist nicht angedockt und kann nicht beladen werden.");
+                throw new InvalidOperationException($"{GetName()} ist nicht angedockt und kann nicht beladen werden.");
             }
-            Console.WriteLine($"       -> {Name}: {_passengerNumber} Passagiere an Bord");
+            Console.WriteLine($"       -> {GetName()}: {_passengerNumber} Passagiere an Bord");
         }
     }
 }

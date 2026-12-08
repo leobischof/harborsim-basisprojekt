@@ -11,25 +11,25 @@ namespace HarborSim
         // Zähler für eindeutige IDs, gemeinsam für alle Schiffe (Klassenvariable)
         private static int _nextId = 1;
 
-        public int Id { get; private set; }
-        public string Name { get; private set; }
-        public double Length { get; private set; }
-        public double Beam { get; private set; }
-        public double Draft { get; private set; }
-        public bool IsBusy { get; private set; }
-        public bool IsDocked { get; private set; }
+        private int _id;
+        private string _name;
+        private double _length;
+        private double _beam;
+        private double _draft;
+        private bool _isBusy;
+        private bool _isDocked;
 
-        // Property nur mit get = wird bei jedem Zugriff neu berechnet (Python: @property).
-        public SkillMatrix DockingStaff
+        // Wird bei jedem Aufruf neu berechnet, es gibt kein eigenes Feld dafür.
+        public SkillMatrix GetDockingStaff()
         {
-            get { return CalculateDockingStaff(); }
+            return CalculateDockingStaff();
         }
 
         // virtual = abgeleitete Klassen dürfen das mit "override" ersetzen.
         // CargoShip und PassengerShip holen sich hier den Basisbedarf und ergänzen eigenes Personal.
-        public virtual SkillMatrix LoadingStaff
+        public virtual SkillMatrix GetLoadingStaff()
         {
-            get { return CalculateBaseLoadingStaff(); }
+            return CalculateBaseLoadingStaff();
         }
 
         // protected = nur diese Klasse und abgeleitete Klassen dürfen den Konstruktor aufrufen
@@ -44,14 +44,29 @@ namespace HarborSim
             {
                 throw new ArgumentException($"{name}: Länge, Breite und Tiefgang müssen größer als 0 sein.");
             }
-            Id = _nextId;
+            _id = _nextId;
             _nextId++;
-            Name = name;
-            Length = length;
-            Beam = beam;
-            Draft = draft;
-            IsBusy = false;
-            IsDocked = false;
+            _name = name;
+            _length = length;
+            _beam = beam;
+            _draft = draft;
+            _isBusy = false;
+            _isDocked = false;
+        }
+
+        public string GetName()
+        {
+            return _name;
+        }
+
+        public double GetLength()
+        {
+            return _length;
+        }
+
+        public bool GetIsDocked()
+        {
+            return _isDocked;
         }
 
         // Hilfsmethode für alle Regeln der Form "je X einer, ab Y einer qualifiziert,
@@ -73,14 +88,14 @@ namespace HarborSim
         {
             SkillMatrix staff = new SkillMatrix();
             // Math.Ceiling rundet auf (Python: math.ceil), (int) macht daraus eine ganze Zahl
-            int count = (int)Math.Ceiling(Length / 50);
+            int count = (int)Math.Ceiling(_length / 50);
 
             SkillLevel leaderLevel = SkillLevel.Beginner;
-            if (Length > 150)
+            if (_length > 150)
             {
                 leaderLevel = SkillLevel.Expert;
             }
-            else if (Length > 75)
+            else if (_length > 75)
             {
                 leaderLevel = SkillLevel.Qualified;
             }
@@ -96,11 +111,11 @@ namespace HarborSim
             SkillMatrix staff = new SkillMatrix();
             staff.Add(SkillType.DockWorker, SkillLevel.Beginner, 3);
 
-            if (Length > 200)
+            if (_length > 200)
             {
                 staff.Add(SkillType.Pilot, SkillLevel.Expert, 1);
             }
-            else if (Length > 100)
+            else if (_length > 100)
             {
                 staff.Add(SkillType.Pilot, SkillLevel.Qualified, 1);
             }
@@ -110,34 +125,34 @@ namespace HarborSim
         // Prüft nur, ob der Task jetzt möglich wäre. Ändert NICHTS am Zustand.
         public bool CanDoTask(TaskType taskType)
         {
-            if (IsBusy)
+            if (_isBusy)
             {
                 return false;
             }
             if (taskType == TaskType.Docking)
             {
-                return !IsDocked;
+                return !_isDocked;
             }
             // Loading und Undocking gehen nur im angedockten Zustand
-            return IsDocked;
+            return _isDocked;
         }
 
         public void Dock()
         {
-            if (IsDocked)
+            if (_isDocked)
             {
-                throw new InvalidOperationException($"{Name} ist bereits angedockt.");
+                throw new InvalidOperationException($"{_name} ist bereits angedockt.");
             }
-            IsDocked = true;
+            _isDocked = true;
         }
 
         public void Undock()
         {
-            if (!IsDocked)
+            if (!_isDocked)
             {
-                throw new InvalidOperationException($"{Name} ist nicht angedockt.");
+                throw new InvalidOperationException($"{_name} ist nicht angedockt.");
             }
-            IsDocked = false;
+            _isDocked = false;
         }
 
         // Start eines Tasks: beim Docking wird gleich zu Beginn angedockt.
@@ -146,18 +161,18 @@ namespace HarborSim
             // Verhindert eine Doppelbelegung des Schiffs
             if (!CanDoTask(taskType))
             {
-                throw new InvalidOperationException($"{Name} kann {taskType} jetzt nicht durchführen.");
+                throw new InvalidOperationException($"{_name} kann {taskType} jetzt nicht durchführen.");
             }
             if (taskType == TaskType.Docking)
             {
                 Dock();
             }
-            IsBusy = true;
+            _isBusy = true;
         }
 
         public void EndTask()
         {
-            IsBusy = false;
+            _isBusy = false;
         }
 
         // Standardzeiten der Basisklasse. Abgeleitete Klassen überschreiben Loading.
@@ -179,7 +194,7 @@ namespace HarborSim
 
         public virtual string GetDescription()
         {
-            return $"#{Id} {Name}, {Length} m lang, {Beam} m breit, {Draft} m Tiefgang";
+            return $"#{_id} {_name}, {_length} m lang, {_beam} m breit, {_draft} m Tiefgang";
         }
 
         // abstract = keine Umsetzung hier, jede abgeleitete Klasse MUSS Load schreiben

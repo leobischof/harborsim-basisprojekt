@@ -41,9 +41,9 @@ namespace HarborSim
 
                     foreach (Worker worker in _workers)
                     {
-                        bool fits = !worker.IsBusy
-                            && worker.SkillType == skillType
-                            && worker.SkillLevel >= skillLevel
+                        bool fits = !worker.GetIsBusy()
+                            && worker.GetSkillType() == skillType
+                            && worker.GetSkillLevel() >= skillLevel
                             && !selected.Contains(worker);
                         if (fits)
                         {
