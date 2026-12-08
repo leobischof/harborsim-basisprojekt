@@ -35,7 +35,7 @@ Zeile 7 in workers.csv übersprungen: zu wenige Spalten (erwartet: Name,SkillTyp
 === Übersicht ===
 Start: Montag, 23.11.2026 06:00
 Docks: 3
-Schiffe, sortiert nach Länge:
+Schiffe:
   #3 Baltic Venture, 92 m lang, 16,2 m breit, 5,4 m Tiefgang, Frachtschiff mit 120 Containern
   #4 Aurora, 180 m lang, 28 m breit, 7 m Tiefgang, Passagierschiff mit 900 Passagieren
 Mitarbeiter:

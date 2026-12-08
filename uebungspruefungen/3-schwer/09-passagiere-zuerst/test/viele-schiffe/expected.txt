@@ -10,25 +10,25 @@ Auswahl: 2
 === Übersicht ===
 Start: Montag, 23.11.2026 06:00
 Docks: 3
-Schiffe, sortiert nach Länge:
+Schiffe:
   #19 Aurora, 55 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 100 Containern
+  #20 Boreas, 61 m lang, 12 m breit, 4 m Tiefgang, Passagierschiff mit 340 Passagieren
   #21 Calypso, 57 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 140 Containern
   #22 Delphin, 58 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 160 Containern
-  #24 Fortuna, 60 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 200 Containern
-  #20 Boreas, 61 m lang, 12 m breit, 4 m Tiefgang, Passagierschiff mit 340 Passagieren
-  #25 Gaia, 61 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 220 Containern
-  #27 Iris, 63 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 260 Containern
   #23 Eos, 64 m lang, 12 m breit, 4 m Tiefgang, Passagierschiff mit 460 Passagieren
-  #28 Juno, 64 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 280 Containern
-  #30 Luna, 66 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 320 Containern
+  #24 Fortuna, 60 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 200 Containern
+  #25 Gaia, 61 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 220 Containern
   #26 Helios, 67 m lang, 12 m breit, 4 m Tiefgang, Passagierschiff mit 580 Passagieren
-  #31 Merkur, 67 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 340 Containern
-  #33 Orion, 69 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 380 Containern
+  #27 Iris, 63 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 260 Containern
+  #28 Juno, 64 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 280 Containern
   #29 Kairos, 70 m lang, 12 m breit, 4 m Tiefgang, Passagierschiff mit 700 Passagieren
-  #34 Pallas, 70 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 400 Containern
-  #36 Selene, 72 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 440 Containern
+  #30 Luna, 66 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 320 Containern
+  #31 Merkur, 67 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 340 Containern
   #32 Nereus, 73 m lang, 12 m breit, 4 m Tiefgang, Passagierschiff mit 820 Passagieren
+  #33 Orion, 69 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 380 Containern
+  #34 Pallas, 70 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 400 Containern
   #35 Rhea, 76 m lang, 12 m breit, 4 m Tiefgang, Passagierschiff mit 940 Passagieren
+  #36 Selene, 72 m lang, 11 m breit, 4 m Tiefgang, Frachtschiff mit 440 Containern
 Mitarbeiter:
   #21 Adrian (DockWorker, Expert)
   #22 Bianca (DockWorker, Qualified)
