@@ -1,19 +1,19 @@
 diff --git a/HarborSim/Program.cs b/HarborSim/Program.cs
-index 9bc6a5c..e8ac3f1 100644
+index c8ef148..1e9ed69 100644
 --- a/HarborSim/Program.cs
 +++ b/HarborSim/Program.cs
-@@ -335,7 +335,7 @@ namespace HarborSim
+@@ -363,7 +363,7 @@ namespace HarborSim
          {
              try
              {
 -                return File.ReadAllLines(path);
 +                return ConvertExcelLines(File.ReadAllLines(path));
              }
+ 
              // Der speziellere Fall zuerst: catch-Blöcke werden von oben nach unten geprüft
-             catch (FileNotFoundException)
-@@ -354,6 +354,22 @@ namespace HarborSim
-             return new string[0];
+@@ -386,6 +386,25 @@ namespace HarborSim
          }
+ 
  
 +        // Österreichisches Excel speichert CSV mit ";" als Trennzeichen und "," als Dezimalzeichen.
 +        // Erkannt wird das an der Kopfzeile. Dann wird jede Zeile ins normale Format umgebaut:
@@ -24,12 +24,15 @@ index 9bc6a5c..e8ac3f1 100644
 +            {
 +                return lines;
 +            }
++
 +            for (int i = 0; i < lines.Length; i++)
 +            {
 +                lines[i] = lines[i].Replace(',', '.').Replace(';', ',');
 +            }
++
 +            return lines;
 +        }
++
 +
          // Beide Dateien beginnen mit einer Kopfzeile, deren erste Spalte "Name" heißt.
          // Fehlt sie, ist schon Zeile 1 ein Datensatz und darf nicht übersprungen werden.

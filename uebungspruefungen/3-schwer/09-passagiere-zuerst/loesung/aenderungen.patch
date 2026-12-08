@@ -1,9 +1,9 @@
 diff --git a/HarborSim/Ships/DockingOrderComparer.cs b/HarborSim/Ships/DockingOrderComparer.cs
 new file mode 100644
-index 0000000..fab377a
+index 0000000..377d51c
 --- /dev/null
 +++ b/HarborSim/Ships/DockingOrderComparer.cs
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,28 @@
 +// HarborSim – DockingOrderComparer.cs – Leo Bischof (12320283)
 +using System.Collections.Generic;
 +
@@ -20,10 +20,12 @@ index 0000000..fab377a
 +            {
 +                return -1;
 +            }
++
 +            if (!x.GetHasPriority() && y.GetHasPriority())
 +            {
 +                return 1;
 +            }
++
 +            // Sort ist nicht stabil (gleiche Elemente können die Plätze tauschen),
 +            // deshalb entscheidet bei Gleichstand die Id
 +            return x.GetId().CompareTo(y.GetId());
@@ -31,12 +33,12 @@ index 0000000..fab377a
 +    }
 +}
 diff --git a/HarborSim/Ships/PassengerShip.cs b/HarborSim/Ships/PassengerShip.cs
-index 8e2042d..7d517c5 100644
+index ef26401..2547fa1 100644
 --- a/HarborSim/Ships/PassengerShip.cs
 +++ b/HarborSim/Ships/PassengerShip.cs
-@@ -20,6 +20,12 @@ namespace HarborSim
-             _passengerNumber = passengerNumber;
+@@ -23,6 +23,13 @@ namespace HarborSim
          }
+ 
  
 +        // Passagiere sollen nicht warten: Passagierschiffe werden zuerst abgefertigt
 +        public override bool GetHasPriority()
@@ -44,16 +46,30 @@ index 8e2042d..7d517c5 100644
 +            return true;
 +        }
 +
++
          // Basisbedarf an Hafenarbeitern + Passagierkoordinatoren:
          // je angefangene 750 Passagiere einer, über 1000 einer qualifiziert, über 2500 einer Experte.
          public override SkillMatrix GetLoadingStaff()
 diff --git a/HarborSim/Ships/Ship.cs b/HarborSim/Ships/Ship.cs
-index d94571c..9359758 100644
+index a2b7ebe..6c66d3b 100644
 --- a/HarborSim/Ships/Ship.cs
 +++ b/HarborSim/Ships/Ship.cs
-@@ -32,6 +32,12 @@ namespace HarborSim
-             return CalculateBaseLoadingStaff();
+@@ -45,6 +45,12 @@ namespace HarborSim
          }
+ 
+ 
++        public int GetId()
++        {
++            return _id;
++        }
++
++
+         public string GetName()
+         {
+             return _name;
+@@ -78,6 +84,13 @@ namespace HarborSim
+         }
+ 
  
 +        // Vorrang beim Abfertigen? Normale Schiffe nicht, PassengerShip überschreibt das.
 +        public virtual bool GetHasPriority()
@@ -61,26 +77,15 @@ index d94571c..9359758 100644
 +            return false;
 +        }
 +
-         // protected = nur diese Klasse und abgeleitete Klassen dürfen den Konstruktor aufrufen
-         protected Ship(string name, double length, double beam, double draft)
-         {
-@@ -54,6 +60,11 @@ namespace HarborSim
-             _isDocked = false;
-         }
- 
-+        public int GetId()
-+        {
-+            return _id;
-+        }
 +
-         public string GetName()
-         {
-             return _name;
+         // Hilfsmethode für alle Regeln der Form "je X einer, ab Y einer qualifiziert,
+         // ab Z einer Experte": einer bekommt leaderLevel, alle anderen Beginner.
+         // static = braucht kein Objekt, arbeitet nur mit den Parametern.
 diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 45e6ded..76ec3c1 100644
+index 08c69dd..3d007b9 100644
 --- a/HarborSim/Simulation/Harbor.cs
 +++ b/HarborSim/Simulation/Harbor.cs
-@@ -39,8 +39,11 @@ namespace HarborSim
+@@ -40,8 +40,11 @@ namespace HarborSim
              _runningTasks = new List<Task>();
              _finishedTasks = new List<Task>();
  

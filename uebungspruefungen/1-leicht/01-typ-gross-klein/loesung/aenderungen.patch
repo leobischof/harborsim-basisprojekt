@@ -1,8 +1,8 @@
 diff --git a/HarborSim/Program.cs b/HarborSim/Program.cs
-index 9bc6a5c..0c36a46 100644
+index c8ef148..b04737f 100644
 --- a/HarborSim/Program.cs
 +++ b/HarborSim/Program.cs
-@@ -405,11 +405,13 @@ namespace HarborSim
+@@ -442,11 +442,13 @@ namespace HarborSim
              // Val1: Container bzw. Passagiere. Weitere Spalten (Val2, ...) werden ignoriert.
              int val1 = ParseInt(parts[5], "Val1");
  

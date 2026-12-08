@@ -1,8 +1,8 @@
 diff --git a/HarborSim/Program.cs b/HarborSim/Program.cs
-index 9bc6a5c..b78dc2b 100644
+index c8ef148..fd3f8c7 100644
 --- a/HarborSim/Program.cs
 +++ b/HarborSim/Program.cs
-@@ -402,7 +402,7 @@ namespace HarborSim
+@@ -439,7 +439,7 @@ namespace HarborSim
              double length = ParseDouble(parts[2], "Length");
              double beam = ParseDouble(parts[3], "Beam");
              double draft = ParseDouble(parts[4], "Draft");
@@ -11,7 +11,7 @@ index 9bc6a5c..b78dc2b 100644
              int val1 = ParseInt(parts[5], "Val1");
  
              switch (type)
-@@ -411,6 +411,8 @@ namespace HarborSim
+@@ -448,6 +448,8 @@ namespace HarborSim
                      return new CargoShip(name, length, beam, draft, val1);
                  case "Passenger":
                      return new PassengerShip(name, length, beam, draft, val1);
@@ -22,10 +22,10 @@ index 9bc6a5c..b78dc2b 100644
              }
 diff --git a/HarborSim/Ships/TankerShip.cs b/HarborSim/Ships/TankerShip.cs
 new file mode 100644
-index 0000000..f7cbc59
+index 0000000..bb38a2c
 --- /dev/null
 +++ b/HarborSim/Ships/TankerShip.cs
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,76 @@
 +// HarborSim – TankerShip.cs – Leo Bischof (12320283)
 +using System;
 +
@@ -38,6 +38,7 @@ index 0000000..f7cbc59
 +        // Ladung in m³, kommt aus Val1 in ships.csv
 +        private int _cubicMeters;
 +
++
 +        public TankerShip(string name, double length, double beam, double draft, int cubicMeters)
 +            : base(name, length, beam, draft)
 +        {
@@ -45,8 +46,10 @@ index 0000000..f7cbc59
 +            {
 +                throw new ArgumentException($"{name}: Die Ladung darf nicht negativ sein.");
 +            }
++
 +            _cubicMeters = cubicMeters;
 +        }
++
 +
 +        // Basisbedarf + zusätzliche Hafenarbeiter für die Schläuche:
 +        // je angefangene 5000 m³ einer, über 10000 m³ einer qualifiziert, über 20000 m³ einer Experte.
@@ -69,6 +72,7 @@ index 0000000..f7cbc59
 +            return staff;
 +        }
 +
++
 +        // Pumpen: 20 Minuten + m³ / 200, auf ganze Minuten aufgerundet.
 +        public override TimeSpan GetDuration(TaskType taskType)
 +        {
@@ -76,13 +80,16 @@ index 0000000..f7cbc59
 +            {
 +                return TimeSpan.FromMinutes(Math.Ceiling(20 + _cubicMeters / 200.0));
 +            }
++
 +            return base.GetDuration(taskType);
 +        }
++
 +
 +        public override string GetDescription()
 +        {
 +            return $"{base.GetDescription()}, Tanker mit {_cubicMeters} m³ Ladung";
 +        }
++
 +
 +        public override void Load()
 +        {
@@ -90,6 +97,7 @@ index 0000000..f7cbc59
 +            {
 +                throw new InvalidOperationException($"{GetName()} ist nicht angedockt und kann nicht beladen werden.");
 +            }
++
 +            Console.WriteLine($"       -> {GetName()}: {_cubicMeters} m³ gepumpt");
 +        }
 +    }
