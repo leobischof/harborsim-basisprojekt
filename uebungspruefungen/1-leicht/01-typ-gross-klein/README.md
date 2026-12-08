@@ -43,7 +43,7 @@ und nur 1 eingelesenes Schiff. Die vollständige Soll-Ausgabe liegt in
 
 ## Hinweise
 
-- Betroffen ist nur **eine Methode** in `Program/Program.Csv.cs`: die, die aus einer CSV-Zeile ein Schiff macht.
+- Betroffen ist nur **eine Methode** in `Program/Program.Parse.cs`: die, die aus einer CSV-Zeile ein Schiff macht.
 - Python-Gegenstück: `text.lower()`.
 
 ## Testen

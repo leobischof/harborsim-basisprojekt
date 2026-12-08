@@ -1,17 +1,8 @@
-diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 08c69dd..602c81f 100644
---- a/HarborSim/Simulation/Harbor.cs
-+++ b/HarborSim/Simulation/Harbor.cs
-@@ -171,7 +171,7 @@ namespace HarborSim
-                 requirement = ship.GetLoadingStaff();
-             }
- 
--            return _staffPool.TrySelect(requirement, out selected);
-+            return _staffPool.TrySelect(requirement, ship.GetDuration(task.GetTaskType()), out selected);
-         }
- 
- 
-@@ -238,6 +238,9 @@ namespace HarborSim
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Output.cs b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+index 53abc47..a471ced 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Output.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+@@ -46,6 +46,9 @@ namespace HarborSim
              Console.WriteLine($"Ende der Simulation: {_currentTime:dddd, dd.MM.yyyy HH:mm}");
              Console.WriteLine($"Dauer: {(int)duration.TotalHours} h {duration.Minutes} min");
              Console.WriteLine($"Abgeschlossene Tasks: {_finishedTasks.Count} von {taskCount}");
@@ -21,6 +12,19 @@ index 08c69dd..602c81f 100644
  
              if (_pendingTasks.Count == 0)
              {
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Start.cs b/HarborSim/Simulation/Harbor/Harbor.Start.cs
+index f2ddac5..f0b09ce 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Start.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Start.cs
+@@ -76,7 +76,7 @@ namespace HarborSim
+                 requirement = ship.GetLoadingStaff();
+             }
+ 
+-            return _staffPool.TrySelect(requirement, out selected);
++            return _staffPool.TrySelect(requirement, ship.GetDuration(task.GetTaskType()), out selected);
+         }
+ 
+ 
 diff --git a/HarborSim/Simulation/Task.cs b/HarborSim/Simulation/Task.cs
 index 2beaf79..643b065 100644
 --- a/HarborSim/Simulation/Task.cs

@@ -1,13 +1,14 @@
 # Lösung zu Aufgabe 11 – Neuer Task Bunkern
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
-`Simulation/TaskType.cs`, `Ships/Ship.cs`, `Simulation/Task.cs` und `Simulation/Harbor.cs`.
+`Simulation/TaskType.cs`, `Simulation/Task.cs`, die Klasse `Ship` (Ordner `Ships/Ship/`) und die
+Klasse `Harbor` (Ordner `Simulation/Harbor/`).
 
 ## Idee
 
 **1. Neuer Wert im Enum** (`TaskType.cs`): `Bunkering` zwischen `Loading` und `Undocking`.
 
-**2. Das Schiff weiß, was Bunkern braucht** (`Ship.cs`):
+**2. Das Schiff weiß, was Bunkern braucht** (`Ship.Staff.cs`, `Ship.cs`, `Ship.State.cs`):
 
 ```csharp
 public SkillMatrix GetBunkeringStaff()
@@ -30,7 +31,7 @@ public void Bunker()
 **3. `Task.EndTask` ruft `Ship.Bunker()` auf**, wenn der Task ein Bunkering ist. Das ist derselbe
 Weg wie `Ship.Load()` beim Loading.
 
-**4. Der Hafen legt vier Tasks an und kennt die Reihenfolge-Regeln** (`Harbor.cs`):
+**4. Der Hafen legt vier Tasks an und kennt die Reihenfolge-Regeln** (`Harbor.cs`, `Harbor.Start.cs`):
 
 ```csharp
 _pendingTasks.Add(new Task(TaskType.Bunkering, ship));   // nach Loading, vor Undocking

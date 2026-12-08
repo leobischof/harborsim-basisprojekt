@@ -36,7 +36,7 @@ Die vollständige Soll-Ausgabe liegt in `test/normale-daten/expected.txt`.
 
 ## Hinweise
 
-- Die Übersicht druckt `Harbor.PrintOverview` in `Simulation/Harbor.cs`.
+- Die Übersicht druckt `Harbor.PrintOverview` in `Simulation/Harbor/Harbor.Output.cs`.
 - Die Liste enthält `Ship`-Objekte. Ob ein Schiff in Wirklichkeit ein `CargoShip` ist, prüft man mit
   `is` (Python: `isinstance`). Danach kommt man mit einem Cast an dessen eigene Members.
 - `Ships/CargoShip.cs` und `Ships/PassengerShip.cs` brauchen dafür je eine Get-Methode, die das Feld zurückgibt.

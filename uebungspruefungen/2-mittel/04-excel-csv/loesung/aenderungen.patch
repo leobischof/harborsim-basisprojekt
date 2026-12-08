@@ -1,8 +1,8 @@
-diff --git a/HarborSim/Program/Program.Csv.cs b/HarborSim/Program/Program.Csv.cs
-index 6bbcdf2..ac97673 100644
---- a/HarborSim/Program/Program.Csv.cs
-+++ b/HarborSim/Program/Program.Csv.cs
-@@ -88,7 +88,7 @@ namespace HarborSim
+diff --git a/HarborSim/Program/Program.CsvFile.cs b/HarborSim/Program/Program.CsvFile.cs
+index 065486a..69c9474 100644
+--- a/HarborSim/Program/Program.CsvFile.cs
++++ b/HarborSim/Program/Program.CsvFile.cs
+@@ -14,7 +14,7 @@ namespace HarborSim
          {
              try
              {
@@ -11,7 +11,7 @@ index 6bbcdf2..ac97673 100644
              }
  
              // Der speziellere Fall zuerst: catch-Blöcke werden von oben nach unten geprüft
-@@ -111,6 +111,25 @@ namespace HarborSim
+@@ -37,6 +37,25 @@ namespace HarborSim
          }
  
  

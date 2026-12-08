@@ -1,7 +1,8 @@
 # Lösung zu Aufgabe 8 – Docks mit Wassertiefe
 
-Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen ist nur
-`Simulation/Harbor.cs`.
+Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
+`Ships/Ship/Ship.cs` (neue Methode `GetDraft`) und die Klasse `Harbor` im Ordner
+`Simulation/Harbor/`: `Harbor.cs`, `Harbor.Docks.cs`, `Harbor.Start.cs` und `Harbor.Output.cs`.
 
 ## Idee
 

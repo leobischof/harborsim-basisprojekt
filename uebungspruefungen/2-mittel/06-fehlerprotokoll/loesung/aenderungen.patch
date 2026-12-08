@@ -1,8 +1,8 @@
 diff --git a/HarborSim/Program/Program.Csv.cs b/HarborSim/Program/Program.Csv.cs
-index 6bbcdf2..118ce40 100644
+index 8f6f136..b0124d9 100644
 --- a/HarborSim/Program/Program.Csv.cs
 +++ b/HarborSim/Program/Program.Csv.cs
-@@ -145,7 +145,9 @@ namespace HarborSim
+@@ -96,7 +96,9 @@ namespace HarborSim
          // Zeilennummer wie im Editor: Index 0 ist Zeile 1
          private static void PrintSkippedLine(string path, int index, string reason)
          {
@@ -11,13 +11,13 @@ index 6bbcdf2..118ce40 100644
 +            Console.WriteLine(message);
 +            _skippedLines.Add(message);
          }
- 
- 
+     }
+ }
 diff --git a/HarborSim/Program/Program.cs b/HarborSim/Program/Program.cs
-index 0f079fd..f6155ac 100644
+index 959b79c..14a4d59 100644
 --- a/HarborSim/Program/Program.cs
 +++ b/HarborSim/Program/Program.cs
-@@ -17,6 +17,8 @@ namespace HarborSim
+@@ -18,6 +18,8 @@ namespace HarborSim
          // Die CSV-Dateien werden beim Build neben die .exe kopiert (siehe HarborSim.csproj)
          private static readonly string ShipsPath = Path.Combine(AppContext.BaseDirectory, "Data", "ships.csv");
          private static readonly string WorkersPath = Path.Combine(AppContext.BaseDirectory, "Data", "workers.csv");
@@ -26,7 +26,7 @@ index 0f079fd..f6155ac 100644
  
          private const int DefaultDockCount = 3;
          private const int MaxDockCount = 10;
-@@ -33,6 +35,8 @@ namespace HarborSim
+@@ -34,6 +36,8 @@ namespace HarborSim
          private static Dictionary<string, bool> _workerAvailable = new Dictionary<string, bool>();
          private static int _dockCount = DefaultDockCount;
          private static DateTime _startTime;
@@ -35,7 +35,7 @@ index 0f079fd..f6155ac 100644
  
  
          static void Main(string[] args)
-@@ -59,6 +63,15 @@ namespace HarborSim
+@@ -60,6 +64,15 @@ namespace HarborSim
              Console.WriteLine("HarborSim – Hafensimulation");
              Console.WriteLine($"{_menuShips.Count} Schiffe und {_menuWorkers.Count} Mitarbeiter eingelesen.");
  
