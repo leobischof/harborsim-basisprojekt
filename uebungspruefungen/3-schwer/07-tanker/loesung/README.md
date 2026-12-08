@@ -1,7 +1,7 @@
 # Lösung zu Aufgabe 7 – Neuer Schiffstyp Tanker
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind die neue
-Datei `Ships/TankerShip.cs` und in `Program.cs` ein neuer `case` in `ParseShip`.
+Datei `Ships/TankerShip.cs` und in `Program/Program.Csv.cs` ein neuer `case` in `ParseShip`.
 
 ## Idee
 

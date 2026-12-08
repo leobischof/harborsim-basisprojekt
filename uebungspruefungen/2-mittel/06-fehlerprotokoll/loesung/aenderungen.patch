@@ -1,8 +1,23 @@
-diff --git a/HarborSim/Program.cs b/HarborSim/Program.cs
-index c8ef148..b6fc1c3 100644
---- a/HarborSim/Program.cs
-+++ b/HarborSim/Program.cs
-@@ -15,6 +15,8 @@ namespace HarborSim
+diff --git a/HarborSim/Program/Program.Csv.cs b/HarborSim/Program/Program.Csv.cs
+index 6bbcdf2..118ce40 100644
+--- a/HarborSim/Program/Program.Csv.cs
++++ b/HarborSim/Program/Program.Csv.cs
+@@ -145,7 +145,9 @@ namespace HarborSim
+         // Zeilennummer wie im Editor: Index 0 ist Zeile 1
+         private static void PrintSkippedLine(string path, int index, string reason)
+         {
+-            Console.WriteLine($"Zeile {index + 1} in {Path.GetFileName(path)} übersprungen: {reason}");
++            string message = $"Zeile {index + 1} in {Path.GetFileName(path)} übersprungen: {reason}";
++            Console.WriteLine(message);
++            _skippedLines.Add(message);
+         }
+ 
+ 
+diff --git a/HarborSim/Program/Program.cs b/HarborSim/Program/Program.cs
+index 0f079fd..f6155ac 100644
+--- a/HarborSim/Program/Program.cs
++++ b/HarborSim/Program/Program.cs
+@@ -17,6 +17,8 @@ namespace HarborSim
          // Die CSV-Dateien werden beim Build neben die .exe kopiert (siehe HarborSim.csproj)
          private static readonly string ShipsPath = Path.Combine(AppContext.BaseDirectory, "Data", "ships.csv");
          private static readonly string WorkersPath = Path.Combine(AppContext.BaseDirectory, "Data", "workers.csv");
@@ -11,7 +26,7 @@ index c8ef148..b6fc1c3 100644
  
          private const int DefaultDockCount = 3;
          private const int MaxDockCount = 10;
-@@ -31,6 +33,8 @@ namespace HarborSim
+@@ -33,6 +35,8 @@ namespace HarborSim
          private static Dictionary<string, bool> _workerAvailable = new Dictionary<string, bool>();
          private static int _dockCount = DefaultDockCount;
          private static DateTime _startTime;
@@ -20,7 +35,7 @@ index c8ef148..b6fc1c3 100644
  
  
          static void Main(string[] args)
-@@ -57,6 +61,15 @@ namespace HarborSim
+@@ -59,6 +63,15 @@ namespace HarborSim
              Console.WriteLine("HarborSim – Hafensimulation");
              Console.WriteLine($"{_menuShips.Count} Schiffe und {_menuWorkers.Count} Mitarbeiter eingelesen.");
  
@@ -36,14 +51,3 @@ index c8ef148..b6fc1c3 100644
              bool running = true;
              while (running)
              {
-@@ -420,7 +433,9 @@ namespace HarborSim
-         // Zeilennummer wie im Editor: Index 0 ist Zeile 1
-         private static void PrintSkippedLine(string path, int index, string reason)
-         {
--            Console.WriteLine($"Zeile {index + 1} in {Path.GetFileName(path)} übersprungen: {reason}");
-+            string message = $"Zeile {index + 1} in {Path.GetFileName(path)} übersprungen: {reason}";
-+            Console.WriteLine(message);
-+            _skippedLines.Add(message);
-         }
- 
- 

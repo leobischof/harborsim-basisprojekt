@@ -1,8 +1,8 @@
-diff --git a/HarborSim/Program.cs b/HarborSim/Program.cs
-index c8ef148..fd3f8c7 100644
---- a/HarborSim/Program.cs
-+++ b/HarborSim/Program.cs
-@@ -439,7 +439,7 @@ namespace HarborSim
+diff --git a/HarborSim/Program/Program.Csv.cs b/HarborSim/Program/Program.Csv.cs
+index 6bbcdf2..d163f42 100644
+--- a/HarborSim/Program/Program.Csv.cs
++++ b/HarborSim/Program/Program.Csv.cs
+@@ -164,7 +164,7 @@ namespace HarborSim
              double length = ParseDouble(parts[2], "Length");
              double beam = ParseDouble(parts[3], "Beam");
              double draft = ParseDouble(parts[4], "Draft");
@@ -11,7 +11,7 @@ index c8ef148..fd3f8c7 100644
              int val1 = ParseInt(parts[5], "Val1");
  
              switch (type)
-@@ -448,6 +448,8 @@ namespace HarborSim
+@@ -173,6 +173,8 @@ namespace HarborSim
                      return new CargoShip(name, length, beam, draft, val1);
                  case "Passenger":
                      return new PassengerShip(name, length, beam, draft, val1);
