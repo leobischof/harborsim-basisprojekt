@@ -1,36 +1,33 @@
 diff --git a/HarborSim/Ships/Ship.cs b/HarborSim/Ships/Ship.cs
-index d37a7ec..aa5ca01 100644
+index d94571c..1c26c21 100644
 --- a/HarborSim/Ships/Ship.cs
 +++ b/HarborSim/Ships/Ship.cs
-@@ -32,6 +32,18 @@ namespace HarborSim
-             get { return CalculateBaseLoadingStaff(); }
+@@ -32,6 +32,15 @@ namespace HarborSim
+             return CalculateBaseLoadingStaff();
          }
  
 +        // Bunkern: zwei Hafenarbeiter, einer davon mindestens qualifiziert.
 +        // Gleich für alle Schiffstypen, darum nicht virtual.
-+        public SkillMatrix BunkeringStaff
++        public SkillMatrix GetBunkeringStaff()
 +        {
-+            get
-+            {
-+                SkillMatrix staff = new SkillMatrix();
-+                AddStaffWithLeader(staff, SkillType.DockWorker, 2, SkillLevel.Qualified);
-+                return staff;
-+            }
++            SkillMatrix staff = new SkillMatrix();
++            AddStaffWithLeader(staff, SkillType.DockWorker, 2, SkillLevel.Qualified);
++            return staff;
 +        }
 +
          // protected = nur diese Klasse und abgeleitete Klassen dürfen den Konstruktor aufrufen
          protected Ship(string name, double length, double beam, double draft)
          {
-@@ -118,7 +130,7 @@ namespace HarborSim
+@@ -133,7 +142,7 @@ namespace HarborSim
              {
-                 return !IsDocked;
+                 return !_isDocked;
              }
 -            // Loading und Undocking gehen nur im angedockten Zustand
 +            // Alle anderen Tasks gehen nur im angedockten Zustand
-             return IsDocked;
+             return _isDocked;
          }
  
-@@ -170,6 +182,8 @@ namespace HarborSim
+@@ -185,6 +194,8 @@ namespace HarborSim
                      return TimeSpan.FromMinutes(30);
                  case TaskType.Loading:
                      return TimeSpan.FromMinutes(60);
@@ -39,21 +36,21 @@ index d37a7ec..aa5ca01 100644
                  case TaskType.Undocking:
                      return TimeSpan.FromMinutes(20);
                  default:
-@@ -182,6 +196,12 @@ namespace HarborSim
-             return $"#{Id} {Name}, {Length} m lang, {Beam} m breit, {Draft} m Tiefgang";
+@@ -197,6 +208,12 @@ namespace HarborSim
+             return $"#{_id} {_name}, {_length} m lang, {_beam} m breit, {_draft} m Tiefgang";
          }
  
 +        // Ende des Bunkerns: gleiche Meldung für alle Schiffstypen
 +        public void Bunker()
 +        {
-+            Console.WriteLine($"       -> {Name}: Treibstoff gebunkert");
++            Console.WriteLine($"       -> {_name}: Treibstoff gebunkert");
 +        }
 +
          // abstract = keine Umsetzung hier, jede abgeleitete Klasse MUSS Load schreiben
          public abstract void Load();
      }
 diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 03178d1..df6a1a9 100644
+index 45e6ded..6c7e1d5 100644
 --- a/HarborSim/Simulation/Harbor.cs
 +++ b/HarborSim/Simulation/Harbor.cs
 @@ -39,11 +39,12 @@ namespace HarborSim
@@ -70,18 +67,18 @@ index 03178d1..df6a1a9 100644
                  _pendingTasks.Add(new Task(TaskType.Undocking, ship));
              }
          }
-@@ -146,17 +147,29 @@ namespace HarborSim
+@@ -149,17 +150,29 @@ namespace HarborSim
              {
                  return false;
              }
--            if (task.Type == TaskType.Undocking && HasPendingLoadingTask(ship))
+-            if (task.GetTaskType() == TaskType.Undocking && HasPendingLoadingTask(ship))
 +            // Bunkern erst nach dem Beladen
-+            if (task.Type == TaskType.Bunkering && HasPendingTask(ship, TaskType.Loading))
++            if (task.GetTaskType() == TaskType.Bunkering && HasPendingTask(ship, TaskType.Loading))
 +            {
 +                return false;
 +            }
 +            // Ablegen erst, wenn beladen und gebunkert ist
-+            if (task.Type == TaskType.Undocking
++            if (task.GetTaskType() == TaskType.Undocking
 +                && (HasPendingTask(ship, TaskType.Loading) || HasPendingTask(ship, TaskType.Bunkering)))
              {
                  return false;
@@ -90,19 +87,19 @@ index 03178d1..df6a1a9 100644
 -            // Loading braucht LoadingStaff, Docking und Undocking brauchen DockingStaff
 +            // Loading braucht LoadingStaff, Bunkering braucht BunkeringStaff,
 +            // Docking und Undocking brauchen DockingStaff
-             SkillMatrix requirement = ship.DockingStaff;
-             if (task.Type == TaskType.Loading)
+             SkillMatrix requirement = ship.GetDockingStaff();
+             if (task.GetTaskType() == TaskType.Loading)
              {
-                 requirement = ship.LoadingStaff;
+                 requirement = ship.GetLoadingStaff();
              }
-+            else if (task.Type == TaskType.Bunkering)
++            else if (task.GetTaskType() == TaskType.Bunkering)
 +            {
-+                requirement = ship.BunkeringStaff;
++                requirement = ship.GetBunkeringStaff();
 +            }
-             return StaffPool.TrySelect(requirement, out selected);
+             return _staffPool.TrySelect(requirement, out selected);
          }
  
-@@ -248,12 +261,12 @@ namespace HarborSim
+@@ -251,12 +264,12 @@ namespace HarborSim
              return false;
          }
  
@@ -113,26 +110,26 @@ index 03178d1..df6a1a9 100644
          {
              foreach (Task task in _pendingTasks)
              {
--                if (task.Ship == ship && task.Type == TaskType.Loading)
-+                if (task.Ship == ship && task.Type == type)
+-                if (task.GetShip() == ship && task.GetTaskType() == TaskType.Loading)
++                if (task.GetShip() == ship && task.GetTaskType() == type)
                  {
                      return true;
                  }
 diff --git a/HarborSim/Simulation/Task.cs b/HarborSim/Simulation/Task.cs
-index a1679e0..1f05ee2 100644
+index 8c32686..97691cc 100644
 --- a/HarborSim/Simulation/Task.cs
 +++ b/HarborSim/Simulation/Task.cs
-@@ -54,6 +54,10 @@ namespace HarborSim
+@@ -69,6 +69,10 @@ namespace HarborSim
              {
-                 Ship.Load();
+                 _ship.Load();
              }
-+            else if (Type == TaskType.Bunkering)
++            else if (_type == TaskType.Bunkering)
 +            {
-+                Ship.Bunker();
++                _ship.Bunker();
 +            }
-             else if (Type == TaskType.Undocking)
+             else if (_type == TaskType.Undocking)
              {
-                 Ship.Undock();
+                 _ship.Undock();
 diff --git a/HarborSim/Simulation/TaskType.cs b/HarborSim/Simulation/TaskType.cs
 index 7d208c9..cd895fd 100644
 --- a/HarborSim/Simulation/TaskType.cs

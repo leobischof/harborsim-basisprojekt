@@ -1,5 +1,5 @@
 diff --git a/HarborSim/Program.cs b/HarborSim/Program.cs
-index f7265d6..4df32f1 100644
+index 9bc6a5c..6694d7c 100644
 --- a/HarborSim/Program.cs
 +++ b/HarborSim/Program.cs
 @@ -60,10 +60,11 @@ namespace HarborSim
@@ -50,7 +50,7 @@ index f7265d6..4df32f1 100644
          private static DateTime GetStartTime(string[] args)
 diff --git a/HarborSim/Ships/ShipNameComparer.cs b/HarborSim/Ships/ShipNameComparer.cs
 new file mode 100644
-index 0000000..951a7a1
+index 0000000..5148b28
 --- /dev/null
 +++ b/HarborSim/Ships/ShipNameComparer.cs
 @@ -0,0 +1,17 @@
@@ -61,13 +61,13 @@ index 0000000..951a7a1
 +namespace HarborSim
 +{
 +    // Sortiert Schiffe nur nach Name, alphabetisch.
-+    // Zweite Sortierregel neben ShipComparer (Länge) -> eigene Klasse.
++    // Eigene Klasse, damit Ship selbst keine feste Sortierung bekommt.
 +    public class ShipNameComparer : IComparer<Ship>
 +    {
 +        // Rückgabe: < 0 -> x zuerst, 0 -> gleich, > 0 -> y zuerst
 +        public int Compare(Ship x, Ship y)
 +        {
-+            return string.Compare(x.Name, y.Name, StringComparison.Ordinal);
++            return string.Compare(x.GetName(), y.GetName(), StringComparison.Ordinal);
 +        }
 +    }
 +}

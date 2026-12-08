@@ -1,5 +1,21 @@
+diff --git a/HarborSim/Ships/Ship.cs b/HarborSim/Ships/Ship.cs
+index d94571c..434a8a3 100644
+--- a/HarborSim/Ships/Ship.cs
++++ b/HarborSim/Ships/Ship.cs
+@@ -64,6 +64,11 @@ namespace HarborSim
+             return _length;
+         }
+ 
++        public double GetDraft()
++        {
++            return _draft;
++        }
++
+         public bool GetIsDocked()
+         {
+             return _isDocked;
 diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 81bceb8..e911db2 100644
+index 45e6ded..22cf1f8 100644
 --- a/HarborSim/Simulation/Harbor.cs
 +++ b/HarborSim/Simulation/Harbor.cs
 @@ -8,6 +8,10 @@ namespace HarborSim
@@ -31,7 +47,7 @@ index 81bceb8..e911db2 100644
 +            {
 +                _dockDepths[i] = FirstDockDepth + i * DockDepthStep;
 +            }
-             StaffPool = new StaffPool(workers);
+             _staffPool = new StaffPool(workers);
              _currentTime = startTime;
              _startTime = startTime;
 @@ -55,12 +66,29 @@ namespace HarborSim
@@ -59,18 +75,18 @@ index 81bceb8..e911db2 100644
 +            {
 +                if (!FitsAnyDock(ship))
 +                {
-+                    Console.WriteLine($"Passt in kein Dock: {ship.Name} ({ship.Draft} m Tiefgang)");
++                    Console.WriteLine($"Passt in kein Dock: {ship.GetName()} ({ship.GetDraft()} m Tiefgang)");
 +                }
 +            }
              Console.WriteLine("Mitarbeiter:");
              // GetDescription endet schon mit einem Zeilenumbruch -> Write statt WriteLine
-             Console.Write(StaffPool.GetDescription());
+             Console.Write(_staffPool.GetDescription());
 @@ -145,7 +173,7 @@ namespace HarborSim
              {
                  return false;
              }
--            if (task.Type == TaskType.Docking && !HasFreeDock())
-+            if (task.Type == TaskType.Docking && !HasFreeDock(ship))
+-            if (task.GetTaskType() == TaskType.Docking && !HasFreeDock())
++            if (task.GetTaskType() == TaskType.Docking && !HasFreeDock(ship))
              {
                  return false;
              }
@@ -90,7 +106,7 @@ index 81bceb8..e911db2 100644
 +        // Passt das Schiff in dieses Dock? Das Wasser muss tiefer sein als der Tiefgang.
 +        private bool FitsDock(Ship ship, int index)
 +        {
-+            return ship.Draft < _dockDepths[index];
++            return ship.GetDraft() < _dockDepths[index];
 +        }
 +
 +        // Passt das Schiff in irgendein Dock (egal ob frei)?
@@ -140,7 +156,7 @@ index 81bceb8..e911db2 100644
 -                    _dockedShips[i] = ship;
 -                    return;
 -                }
-+                throw new InvalidOperationException($"Kein passendes freies Dock für {ship.Name}.");
++                throw new InvalidOperationException($"Kein passendes freies Dock für {ship.GetName()}.");
              }
 -            throw new InvalidOperationException("Kein freies Dock vorhanden.");
 +            _dockedShips[index] = ship;
