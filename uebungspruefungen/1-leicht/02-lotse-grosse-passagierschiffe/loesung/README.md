@@ -5,7 +5,7 @@ Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch): nur die
 
 ## Idee
 
-`PassengerShip.LoadingStaff` holt sich den Basisbedarf (Hafenarbeiter) aus `Ship`, ergänzt die
+`PassengerShip.GetLoadingStaff()` holt sich den Basisbedarf (Hafenarbeiter) aus `Ship`, ergänzt die
 Passagierkoordinatoren und gibt die Matrix zurück. Genau dort, vor dem `return`, kommt die neue
 Regel dazu:
 
@@ -21,7 +21,7 @@ return staff;
 ## Warum so
 
 - Die Regel betrifft nur Passagierschiffe und nur das Beladen, also gehört sie in die
-  `override`-Property von `PassengerShip`. `Ship` und `CargoShip` bleiben unberührt.
+  `override`-Methode von `PassengerShip`. `Ship` und `CargoShip` bleiben unberührt.
 - `> 1500` und nicht `>= 1500`: "mehr als 1500" schließt 1500 selbst aus. Genau diesen Grenzfall
   prüft Ocean Dream im Testszenario.
 - Den Rest erledigt der bestehende Code: `StaffPool.TrySelect` sucht für jede Zeile der Matrix

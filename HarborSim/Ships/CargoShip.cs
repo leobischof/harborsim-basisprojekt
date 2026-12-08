@@ -23,28 +23,25 @@ namespace HarborSim
 
         // Basisbedarf an Hafenarbeitern + Kranführer:
         // je angefangene 400 Container einer, über 500 einer qualifiziert, über 1000 einer Experte.
-        public override SkillMatrix LoadingStaff
+        public override SkillMatrix GetLoadingStaff()
         {
-            get
+            // base.GetLoadingStaff() = Bedarf aus Ship (Python: super().get_loading_staff())
+            SkillMatrix staff = base.GetLoadingStaff();
+            // 400.0 statt 400, sonst rechnet C# Ganzzahl-Division (120 / 400 = 0)
+            int count = (int)Math.Ceiling(_containerNumber / 400.0);
+
+            SkillLevel leaderLevel = SkillLevel.Beginner;
+            if (_containerNumber > 1000)
             {
-                // base.LoadingStaff = Bedarf aus Ship (Python: super().loading_staff)
-                SkillMatrix staff = base.LoadingStaff;
-                // 400.0 statt 400, sonst rechnet C# Ganzzahl-Division (120 / 400 = 0)
-                int count = (int)Math.Ceiling(_containerNumber / 400.0);
-
-                SkillLevel leaderLevel = SkillLevel.Beginner;
-                if (_containerNumber > 1000)
-                {
-                    leaderLevel = SkillLevel.Expert;
-                }
-                else if (_containerNumber > 500)
-                {
-                    leaderLevel = SkillLevel.Qualified;
-                }
-
-                AddStaffWithLeader(staff, SkillType.CraneOperator, count, leaderLevel);
-                return staff;
+                leaderLevel = SkillLevel.Expert;
             }
+            else if (_containerNumber > 500)
+            {
+                leaderLevel = SkillLevel.Qualified;
+            }
+
+            AddStaffWithLeader(staff, SkillType.CraneOperator, count, leaderLevel);
+            return staff;
         }
 
         // Ladezeit: 30 Minuten + Container / 10, auf ganze Minuten aufgerundet.
@@ -66,11 +63,11 @@ namespace HarborSim
         // Beladen wird nur durch eine Konsolenausgabe dargestellt.
         public override void Load()
         {
-            if (!IsDocked)
+            if (!GetIsDocked())
             {
-                throw new InvalidOperationException($"{Name} ist nicht angedockt und kann nicht beladen werden.");
+                throw new InvalidOperationException($"{GetName()} ist nicht angedockt und kann nicht beladen werden.");
             }
-            Console.WriteLine($"       -> {Name}: {_containerNumber} Container verladen");
+            Console.WriteLine($"       -> {GetName()}: {_containerNumber} Container verladen");
         }
     }
 }

@@ -43,11 +43,11 @@ namespace HarborSim
             // Am Anfang sind alle verfügbar
             foreach (Ship ship in _menuShips)
             {
-                _shipAvailable[ship.Name] = true;
+                _shipAvailable[ship.GetName()] = true;
             }
             foreach (Worker worker in _menuWorkers)
             {
-                _workerAvailable[worker.Name] = true;
+                _workerAvailable[worker.GetName()] = true;
             }
 
             Console.WriteLine("HarborSim – Hafensimulation");
@@ -172,8 +172,8 @@ namespace HarborSim
             List<string> labels = new List<string>();
             foreach (Worker worker in _menuWorkers)
             {
-                names.Add(worker.Name);
-                labels.Add($"{worker.Name} ({worker.SkillType}, {worker.SkillLevel})");
+                names.Add(worker.GetName());
+                labels.Add($"{worker.GetName()} ({worker.GetSkillType()}, {worker.GetSkillLevel()})");
             }
             ToggleAvailability("Mitarbeiter", names, labels, _workerAvailable);
         }
@@ -185,8 +185,8 @@ namespace HarborSim
             List<string> labels = new List<string>();
             foreach (Ship ship in _menuShips)
             {
-                names.Add(ship.Name);
-                labels.Add($"{ship.Name} ({ship.Length} m)");
+                names.Add(ship.GetName());
+                labels.Add($"{ship.GetName()} ({ship.GetLength()} m)");
             }
             ToggleAvailability("Schiffe", names, labels, _shipAvailable);
         }
@@ -236,7 +236,7 @@ namespace HarborSim
             List<Ship> ships = new List<Ship>();
             foreach (Ship ship in LoadShips(ShipsPath))
             {
-                if (IsAvailable(_shipAvailable, ship.Name))
+                if (IsAvailable(_shipAvailable, ship.GetName()))
                 {
                     ships.Add(ship);
                 }
@@ -245,7 +245,7 @@ namespace HarborSim
             List<Worker> workers = new List<Worker>();
             foreach (Worker worker in LoadWorkers(WorkersPath))
             {
-                if (IsAvailable(_workerAvailable, worker.Name))
+                if (IsAvailable(_workerAvailable, worker.GetName()))
                 {
                     workers.Add(worker);
                 }
@@ -283,7 +283,7 @@ namespace HarborSim
                     CheckUniqueName(lines[i], names);
                     Ship ship = ParseShip(lines[i]);
                     ships.Add(ship);
-                    names.Add(ship.Name);
+                    names.Add(ship.GetName());
                 }
                 catch (FormatException e)
                 {
@@ -315,7 +315,7 @@ namespace HarborSim
                     CheckUniqueName(lines[i], names);
                     Worker worker = ParseWorker(lines[i]);
                     workers.Add(worker);
-                    names.Add(worker.Name);
+                    names.Add(worker.GetName());
                 }
                 catch (FormatException e)
                 {

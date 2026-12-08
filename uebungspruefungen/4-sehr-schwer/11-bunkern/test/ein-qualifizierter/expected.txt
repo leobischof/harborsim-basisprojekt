@@ -10,7 +10,7 @@ Auswahl: 2
 === Übersicht ===
 Start: Montag, 23.11.2026 06:00
 Docks: 3
-Schiffe, sortiert nach Länge:
+Schiffe:
   #3 Ida, 50 m lang, 10 m breit, 4 m Tiefgang, Frachtschiff mit 50 Containern
   #4 Jola, 50 m lang, 10 m breit, 4 m Tiefgang, Frachtschiff mit 50 Containern
 Mitarbeiter:

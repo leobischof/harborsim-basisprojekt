@@ -10,7 +10,7 @@ Auswahl: 2
 === Übersicht ===
 Start: Montag, 23.11.2026 06:00
 Docks: 3
-Schiffe, sortiert nach Länge:
+Schiffe:
   #4 Seaside Spirit, 156 m lang, 23,5 m breit, 5,9 m Tiefgang, Passagierschiff mit 420 Passagieren
   #5 Ocean Dream, 180 m lang, 25 m breit, 6,5 m Tiefgang, Passagierschiff mit 1500 Passagieren
   #6 Grand Horizon, 316 m lang, 44,6 m breit, 8,9 m Tiefgang, Passagierschiff mit 3200 Passagieren

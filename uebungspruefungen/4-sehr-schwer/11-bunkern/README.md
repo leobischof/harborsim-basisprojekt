@@ -1,6 +1,6 @@
 # Aufgabe 11 – Neuer Task Bunkern
 
-**Stufe:** sehr schwer · **Zielzeit:** 25 Minuten · **Stoff:** Enums, `switch`, Properties,
+**Stufe:** sehr schwer · **Zielzeit:** 25 Minuten · **Stoff:** Enums, `switch`, Get-Methoden,
 Methoden mit Parametern, Listen (UE03–UE07)
 
 ## Ausgangslage

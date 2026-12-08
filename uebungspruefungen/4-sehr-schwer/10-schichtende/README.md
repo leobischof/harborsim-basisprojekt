@@ -1,6 +1,6 @@
 # Aufgabe 10 – Schichtende nach 8 Stunden
 
-**Stufe:** sehr schwer · **Zielzeit:** 25 Minuten · **Stoff:** Klassen, Properties, Methoden mit
+**Stufe:** sehr schwer · **Zielzeit:** 25 Minuten · **Stoff:** Klassen, Get-Methoden, Methoden mit
 Parametern, `TimeSpan`, Listen (UE03–UE07)
 
 ## Ausgangslage
@@ -72,7 +72,7 @@ am Nachmittag nicht mehr.
 
 - Betroffen: `Worker` und `StaffPool` (Ordner `Staff/`), `Task` und `Harbor` (Ordner `Simulation/`).
 - Die Personalauswahl (`StaffPool.TrySelect`) kennt bisher die Dauer des Tasks nicht. Sie muss sie
-  bekommen. Die Dauer liefert `ship.GetDuration(task.Type)`.
+  bekommen. Die Dauer liefert `ship.GetDuration(task.GetTaskType())`.
 - Rechnen mit Zeiträumen: `TimeSpan.Zero`, `TimeSpan.FromHours(8)`, `+`, `<=` funktionieren wie
   bei Zahlen. `(int)zeit.TotalHours` sind die ganzen Stunden, `zeit.Minutes` die restlichen
   Minuten (so wird auch schon `Dauer:` ausgegeben).

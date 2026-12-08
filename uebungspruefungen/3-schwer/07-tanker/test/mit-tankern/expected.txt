@@ -10,11 +10,11 @@ Auswahl: 2
 === Übersicht ===
 Start: Montag, 23.11.2026 06:00
 Docks: 3
-Schiffe, sortiert nach Länge:
+Schiffe:
   #5 Baltic Venture, 92 m lang, 16,2 m breit, 5,4 m Tiefgang, Frachtschiff mit 120 Containern
-  #8 Polarstern, 96 m lang, 17,4 m breit, 6,3 m Tiefgang, Tanker mit 3500 m³ Ladung
-  #7 Coastal Breeze, 108 m lang, 18,2 m breit, 4,8 m Tiefgang, Passagierschiff mit 160 Passagieren
   #6 Nordlicht, 182 m lang, 32,2 m breit, 11,5 m Tiefgang, Tanker mit 12000 m³ Ladung
+  #7 Coastal Breeze, 108 m lang, 18,2 m breit, 4,8 m Tiefgang, Passagierschiff mit 160 Passagieren
+  #8 Polarstern, 96 m lang, 17,4 m breit, 6,3 m Tiefgang, Tanker mit 3500 m³ Ladung
 Mitarbeiter:
   #21 Adrian (DockWorker, Expert)
   #22 Bianca (DockWorker, Qualified)

@@ -21,7 +21,7 @@ namespace HarborSim
         private List<Task> _finishedTasks;  // abgeschlossen
         private List<Ship> _ships;
 
-        public StaffPool StaffPool { get; private set; }
+        private StaffPool _staffPool;
 
         public Harbor(List<Ship> ships, List<Worker> workers, int dockCount, DateTime startTime)
         {
@@ -32,7 +32,7 @@ namespace HarborSim
 
             _ships = ships;
             _dockedShips = new Ship[dockCount];
-            StaffPool = new StaffPool(workers);
+            _staffPool = new StaffPool(workers);
             _currentTime = startTime;
             _startTime = startTime;
             _pendingTasks = new List<Task>();
@@ -51,23 +51,19 @@ namespace HarborSim
         // Übersicht vor dem Start: Startzeit, Docks, Schiffe und Mitarbeiter.
         public void PrintOverview()
         {
-            // Kopie sortieren, damit die Reihenfolge der Tasks (CSV-Reihenfolge) gleich bleibt
-            List<Ship> sortedShips = new List<Ship>(_ships);
-            sortedShips.Sort(new ShipComparer());
-
             Console.WriteLine();
             Console.WriteLine("=== Übersicht ===");
             // dddd = Wochentag ausgeschrieben, z. B. "Montag"
             Console.WriteLine($"Start: {_startTime:dddd, dd.MM.yyyy HH:mm}");
             Console.WriteLine($"Docks: {_dockedShips.Length}");
-            Console.WriteLine("Schiffe, sortiert nach Länge:");
-            foreach (Ship ship in sortedShips)
+            Console.WriteLine("Schiffe:");
+            foreach (Ship ship in _ships)
             {
                 Console.WriteLine("  " + ship.GetDescription());
             }
             Console.WriteLine("Mitarbeiter:");
             // GetDescription endet schon mit einem Zeilenumbruch -> Write statt WriteLine
-            Console.Write(StaffPool.GetDescription());
+            Console.Write(_staffPool.GetDescription());
         }
 
         // Simulationsschleife laut Flowchart "Discrete Event Simulation".
@@ -122,15 +118,16 @@ namespace HarborSim
                 _runningTasks.Add(task);
 
                 // Laut Flussdiagramm wird der Dockplatz belegt, bevor der Start ausgegeben wird
-                int dockNumber = 0;
-                if (task.Type == TaskType.Docking)
+                if (task.GetTaskType() == TaskType.Docking)
                 {
-                    dockNumber = AddShipToDock(task.Ship);
+                    AddShipToDock(task.GetShip());
                 }
                 PrintTaskEvent("START", task);
-                if (dockNumber > 0)
+                if (task.GetTaskType() == TaskType.Docking)
                 {
-                    Console.WriteLine($"       -> {task.Ship.Name} liegt an Dock {dockNumber}");
+                    // IndexOf liefert die Position im Array (ab 0), Docks zählen wir ab 1
+                    int dockNumber = Array.IndexOf(_dockedShips, task.GetShip()) + 1;
+                    Console.WriteLine($"       -> {task.GetShip().GetName()} liegt an Dock {dockNumber}");
                 }
             }
         }
@@ -141,40 +138,40 @@ namespace HarborSim
         {
             // out-Parameter muss vor jedem return einen Wert haben
             selected = null;
-            Ship ship = task.Ship;
+            Ship ship = task.GetShip();
 
             // Schiff frei und Dockzustand passt?
-            if (!ship.CanDoTask(task.Type))
+            if (!ship.CanDoTask(task.GetTaskType()))
             {
                 return false;
             }
-            if (task.Type == TaskType.Docking && !HasFreeDock())
+            if (task.GetTaskType() == TaskType.Docking && !HasFreeDock())
             {
                 return false;
             }
-            if (task.Type == TaskType.Undocking && HasPendingLoadingTask(ship))
+            if (task.GetTaskType() == TaskType.Undocking && HasPendingLoadingTask(ship))
             {
                 return false;
             }
 
             // Loading braucht LoadingStaff, Docking und Undocking brauchen DockingStaff
-            SkillMatrix requirement = ship.DockingStaff;
-            if (task.Type == TaskType.Loading)
+            SkillMatrix requirement = ship.GetDockingStaff();
+            if (task.GetTaskType() == TaskType.Loading)
             {
-                requirement = ship.LoadingStaff;
+                requirement = ship.GetLoadingStaff();
             }
-            return StaffPool.TrySelect(requirement, out selected);
+            return _staffPool.TrySelect(requirement, out selected);
         }
 
         // Springt zur kleinsten Endzeit aller laufenden Tasks.
         private void MakeTimeJump()
         {
-            DateTime nextTime = _runningTasks[0].EndTime;
+            DateTime nextTime = _runningTasks[0].GetEndTime();
             foreach (Task task in _runningTasks)
             {
-                if (task.EndTime < nextTime)
+                if (task.GetEndTime() < nextTime)
                 {
-                    nextTime = task.EndTime;
+                    nextTime = task.GetEndTime();
                 }
             }
             _currentTime = nextTime;
@@ -187,7 +184,7 @@ namespace HarborSim
             while (index < _runningTasks.Count)
             {
                 Task task = _runningTasks[index];
-                if (task.EndTime != _currentTime)
+                if (task.GetEndTime() != _currentTime)
                 {
                     index++;
                     continue;
@@ -195,9 +192,9 @@ namespace HarborSim
 
                 PrintTaskEvent("ENDE", task);
                 // Beim Undocking gibt zuerst der Hafen das Dock frei
-                if (task.Type == TaskType.Undocking)
+                if (task.GetTaskType() == TaskType.Undocking)
                 {
-                    RemoveShipFromDock(task.Ship);
+                    RemoveShipFromDock(task.GetShip());
                 }
                 task.EndTask();
                 _runningTasks.RemoveAt(index);
@@ -236,7 +233,7 @@ namespace HarborSim
             {
                 if (dockedShip != null)
                 {
-                    Console.WriteLine($"Noch angedockt: {dockedShip.Name}");
+                    Console.WriteLine($"Noch angedockt: {dockedShip.GetName()}");
                 }
             }
         }
@@ -259,7 +256,7 @@ namespace HarborSim
         {
             foreach (Task task in _pendingTasks)
             {
-                if (task.Ship == ship && task.Type == TaskType.Loading)
+                if (task.GetShip() == ship && task.GetTaskType() == TaskType.Loading)
                 {
                     return true;
                 }
@@ -267,15 +264,15 @@ namespace HarborSim
             return false;
         }
 
-        // Setzt das Schiff in das erste freie Dock und gibt die Docknummer zurück (ab 1).
-        private int AddShipToDock(Ship ship)
+        // Setzt das Schiff in das erste freie Dock.
+        private void AddShipToDock(Ship ship)
         {
             for (int i = 0; i < _dockedShips.Length; i++)
             {
                 if (_dockedShips[i] == null)
                 {
                     _dockedShips[i] = ship;
-                    return i + 1;
+                    return;
                 }
             }
             throw new InvalidOperationException("Kein freies Dock vorhanden.");
@@ -293,7 +290,7 @@ namespace HarborSim
                     return;
                 }
             }
-            throw new InvalidOperationException($"{ship.Name} liegt an keinem Dock.");
+            throw new InvalidOperationException($"{ship.GetName()} liegt an keinem Dock.");
         }
     }
 }

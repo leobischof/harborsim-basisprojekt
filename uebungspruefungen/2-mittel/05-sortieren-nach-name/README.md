@@ -4,8 +4,8 @@
 
 ## Ausgangslage
 
-Die Hafenleitung sucht ein Schiff oft nach seinem Namen. Im Programm gibt es bisher nur eine
-Liste, die nach **Länge** sortiert ist (in der Übersicht der Simulation).
+Die Hafenleitung sucht ein Schiff oft nach seinem Namen. Im Programm stehen die Schiffe bisher
+überall in der Reihenfolge der CSV-Datei.
 
 ## Anforderungen
 
@@ -45,7 +45,8 @@ Auswahl: 3
 ## Hinweise
 
 - Das Hauptmenü steht in `Program.cs` (`Main`); die eingelesenen Schiffe liegen in `_menuShips`.
-- Vorbild für den Vergleich ist `ShipComparer` im Ordner `Ships/` (sortiert nach Länge).
+- Einen ähnlichen Vergleich gibt es schon: `Worker.CompareTo` in `Staff/Worker.cs`. Ein `IComparer<Ship>`
+  funktioniert genauso, steht aber in einer eigenen Klasse mit `public int Compare(Ship x, Ship y)`.
 - `list.Sort(...)` sortiert die Liste selbst um (Python: `list.sort()`, nicht `sorted()`).
   Wie bekommst du eine sortierte Liste, ohne `_menuShips` zu verändern?
 - `ReadNumber` lässt nur Zahlen in einem Bereich zu. Den musst du anpassen.

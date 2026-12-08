@@ -44,7 +44,7 @@ harborsim-basisprojekt/
 ├── HarborSim/
 │   ├── Program.cs            ← Menü, Verfügbarkeit, Start der Simulation
 │   ├── Data/                 ← ships.csv, workers.csv (werden neben die .exe kopiert)
-│   ├── Ships/                ← Ship (abstrakt), CargoShip, PassengerShip, ShipComparer
+│   ├── Ships/                ← Ship (abstrakt), CargoShip, PassengerShip
 │   ├── Staff/                ← SkillType, SkillLevel, Worker, SkillMatrix, StaffPool
 │   └── Simulation/           ← TaskType, Task, Harbor
 ├── tests/                    ← run-tests.ps1 + ein Ordner pro Szenario
@@ -53,6 +53,10 @@ harborsim-basisprojekt/
 ```
 
 Ein Namespace `HarborSim`, eine Klasse bzw. ein Enum pro Datei, Ordner nach Fachbereich.
+
+Die Properties aus dem Klassendiagramm sind wie in den Übungen als private Felder mit Get-Methoden
+umgesetzt, z. B. `Name` → `_name` und `GetName()`. `Type` heißt `GetTaskType()`, weil `GetType()`
+schon jedes Objekt hat. Eine Get-Methode gibt es nur, wo von außen wirklich gelesen wird.
 
 ## Die Angabe in eigenen Worten
 
@@ -124,19 +128,19 @@ der Commit zeigt, in welchem Schritt die Stelle entstanden ist.
 | Thema | Python | Fundstelle | Code | Commit |
 | --- | --- | --- | --- | --- |
 | Klasse | `class Task:` | [Task.cs:11](HarborSim/Simulation/Task.cs#L11) | `public class Task` | 3ddf69c |
-| Property, außen nur lesbar | `@property` | [Worker.cs:17](HarborSim/Staff/Worker.cs#L17) | `public int Id { get; private set; }` | 3ddf69c |
-| berechnete Property | `@property` | [Ship.cs:25](HarborSim/Ships/Ship.cs#L25) | `get { return CalculateDockingStaff(); }` | 2476bc9 |
+| Get-Methode (Feld bleibt privat) | `def get_name(self)` | [Worker.cs:38](HarborSim/Staff/Worker.cs#L38) | `public string GetName()` | a158485 |
+| berechneter Wert als Methode | Methode ohne eigenes Feld | [Ship.cs:25](HarborSim/Ships/Ship.cs#L25) | `return CalculateDockingStaff();` | 2476bc9 |
 | Klassenvariable (static) | Klassenattribut | [Worker.cs:13](HarborSim/Staff/Worker.cs#L13) | `private static int _nextId = 1;` | 3ddf69c |
 | Konstante | `MAX = 10` | [Program.cs:20](HarborSim/Program.cs#L20) | `private const int MaxDockCount = 10;` | a104009 |
-| while-Schleife | `while ...:` | [Harbor.cs:80](HarborSim/Simulation/Harbor.cs#L80) | `while (_pendingTasks.Count > 0` | 2ba16c1 |
+| while-Schleife | `while ...:` | [Harbor.cs:76](HarborSim/Simulation/Harbor.cs#L76) | `while (_pendingTasks.Count > 0` | 2ba16c1 |
 | foreach-Schleife | `for x in liste:` | [StaffPool.cs:42](HarborSim/Staff/StaffPool.cs#L42) | `foreach (Worker worker in _workers)` | a492597 |
-| switch | `match ...:` | [Ship.cs:167](HarborSim/Ships/Ship.cs#L167) | `switch (taskType)` | 2476bc9 |
+| switch | `match ...:` | [Ship.cs:182](HarborSim/Ships/Ship.cs#L182) | `switch (taskType)` | 2476bc9 |
 | Bedingung ? a : b | `a if bed else b` | [Program.cs:206](HarborSim/Program.cs#L206) | `? "verfügbar" : "nicht verfügbar"` | a104009 |
-| aufrunden | `math.ceil` | [Ship.cs:76](HarborSim/Ships/Ship.cs#L76) | `(int)Math.Ceiling(Length / 50)` | 2476bc9 |
+| aufrunden | `math.ceil` | [Ship.cs:91](HarborSim/Ships/Ship.cs#L91) | `(int)Math.Ceiling(_length / 50)` | a158485 |
 | String-Interpolation, rechtsbündig | `f"{x:>2}"` | [Program.cs:208](HarborSim/Program.cs#L208) | `{i + 1,2}` | a104009 |
-| Datum formatieren | `strftime` | [Harbor.cs:61](HarborSim/Simulation/Harbor.cs#L61) | `{_startTime:dddd, dd.MM.yyyy HH:mm}` | a104009 |
-| DateTime + TimeSpan | `datetime + timedelta` | [Task.cs:38](HarborSim/Simulation/Task.cs#L38) | `EndTime = startTime + GetDuration();` | 107b210 |
-| DateTime − DateTime | `datetime - datetime` | [Harbor.cs:218](HarborSim/Simulation/Harbor.cs#L218) | `TimeSpan duration = _currentTime - _startTime;` | 2ba16c1 |
+| Datum formatieren | `strftime` | [Harbor.cs:57](HarborSim/Simulation/Harbor.cs#L57) | `{_startTime:dddd, dd.MM.yyyy HH:mm}` | a104009 |
+| DateTime + TimeSpan | `datetime + timedelta` | [Task.cs:53](HarborSim/Simulation/Task.cs#L53) | `_endTime = startTime + GetDuration();` | a158485 |
+| DateTime − DateTime | `datetime - datetime` | [Harbor.cs:215](HarborSim/Simulation/Harbor.cs#L215) | `TimeSpan duration = _currentTime - _startTime;` | 2ba16c1 |
 | Konsole lesen | `input()` | [Program.cs:116](HarborSim/Program.cs#L116) | `string line = Console.ReadLine();` | a104009 |
 
 ### UE04 · Verzweigungen, Arrays, Klassen
@@ -144,7 +148,7 @@ der Commit zeigt, in welchem Schritt die Stelle entstanden ist.
 | Thema | Python | Fundstelle | Code | Commit |
 | --- | --- | --- | --- | --- |
 | Array anlegen | `[None] * n` | [Harbor.cs:34](HarborSim/Simulation/Harbor.cs#L34) | `_dockedShips = new Ship[dockCount];` | 3ddf69c |
-| Array-Element prüfen (null = frei) | `is None` | [Harbor.cs:275](HarborSim/Simulation/Harbor.cs#L275) | `if (_dockedShips[i] == null)` | f81001b |
+| Array-Element prüfen (null = frei) | `is None` | [Harbor.cs:272](HarborSim/Simulation/Harbor.cs#L272) | `if (_dockedShips[i] == null)` | f81001b |
 | 2D-Array | Liste von Listen | [SkillMatrix.cs:19](HarborSim/Staff/SkillMatrix.cs#L19) | `private int[,] _matrix;` | 3ddf69c |
 | 2D-Array Zugriff | `m[i][j]` | [SkillMatrix.cs:38](HarborSim/Staff/SkillMatrix.cs#L38) | `_matrix[(int)skillType, (int)skillLevel] += count;` | e9f3933 |
 | enum | `class SkillType(Enum)` | [SkillType.cs:7](HarborSim/Staff/SkillType.cs#L7) | `public enum SkillType` | 2b62f87 |
@@ -157,17 +161,16 @@ der Commit zeigt, in welchem Schritt die Stelle entstanden ist.
 | Thema | Python | Fundstelle | Code | Commit |
 | --- | --- | --- | --- | --- |
 | abstrakte Klasse | `class Ship(ABC)` | [Ship.cs:9](HarborSim/Ships/Ship.cs#L9) | `public abstract class Ship` | 3ddf69c |
-| abstrakte Methode | `@abstractmethod` | [Ship.cs:186](HarborSim/Ships/Ship.cs#L186) | `public abstract void Load();` | 3ddf69c |
+| abstrakte Methode | `@abstractmethod` | [Ship.cs:201](HarborSim/Ships/Ship.cs#L201) | `public abstract void Load();` | 3ddf69c |
 | Vererbung | `class CargoShip(Ship)` | [CargoShip.cs:8](HarborSim/Ships/CargoShip.cs#L8) | `public class CargoShip : Ship` | 3ddf69c |
 | Basiskonstruktor aufrufen | `super().__init__(...)` | [CargoShip.cs:15](HarborSim/Ships/CargoShip.cs#L15) | `: base(name, length, beam, draft)` | 3ddf69c |
 | protected Konstruktor | `_` als Konvention | [Ship.cs:36](HarborSim/Ships/Ship.cs#L36) | `protected Ship(string name` | 3ddf69c |
-| virtual | überschreibbar | [Ship.cs:164](HarborSim/Ships/Ship.cs#L164) | `public virtual TimeSpan GetDuration(TaskType taskType)` | 3ddf69c |
-| override | Methode überschreiben | [CargoShip.cs:52](HarborSim/Ships/CargoShip.cs#L52) | `public override TimeSpan GetDuration(TaskType taskType)` | 3ddf69c |
-| Basisversion aufrufen | `super().loading_staff` | [CargoShip.cs:31](HarborSim/Ships/CargoShip.cs#L31) | `SkillMatrix staff = base.LoadingStaff;` | b52a893 |
-| statische Hilfsmethode | `@staticmethod` | [Ship.cs:60](HarborSim/Ships/Ship.cs#L60) | `protected static void AddStaffWithLeader(` | 2476bc9 |
-| Methodenüberladung | – (gibt es nicht) | [SkillMatrix.cs:49](HarborSim/Staff/SkillMatrix.cs#L49) | `public int GetCount(SkillType skillType)` | e9f3933 |
+| virtual | überschreibbar | [Ship.cs:179](HarborSim/Ships/Ship.cs#L179) | `public virtual TimeSpan GetDuration(TaskType taskType)` | 3ddf69c |
+| override | Methode überschreiben | [CargoShip.cs:49](HarborSim/Ships/CargoShip.cs#L49) | `public override TimeSpan GetDuration(TaskType taskType)` | 3ddf69c |
+| Basisversion aufrufen | `super().get_loading_staff()` | [CargoShip.cs:29](HarborSim/Ships/CargoShip.cs#L29) | `SkillMatrix staff = base.GetLoadingStaff();` | a158485 |
+| statische Hilfsmethode | `@staticmethod` | [Ship.cs:75](HarborSim/Ships/Ship.cs#L75) | `protected static void AddStaffWithLeader(` | 2476bc9 |
 | out-Parameter | Tupel zurückgeben | [StaffPool.cs:24](HarborSim/Staff/StaffPool.cs#L24) | `public bool TrySelect(SkillMatrix requirement, out List<Worker> selected)` | 3ddf69c |
-| out beim Aufruf | `ok, sel = ...` | [Harbor.cs:114](HarborSim/Simulation/Harbor.cs#L114) | `CanStartTask(task, out selected)` | 2ba16c1 |
+| out beim Aufruf | `ok, sel = ...` | [Harbor.cs:110](HarborSim/Simulation/Harbor.cs#L110) | `CanStartTask(task, out selected)` | 2ba16c1 |
 | statische Methode | Funktion im Modul | [Program.cs:267](HarborSim/Program.cs#L267) | `private static List<Ship> LoadShips(` | 3ddf69c |
 
 ### UE06 · Listen, Dictionaries, Schnittstellen
@@ -175,15 +178,13 @@ der Commit zeigt, in welchem Schritt die Stelle entstanden ist.
 | Thema | Python | Fundstelle | Code | Commit |
 | --- | --- | --- | --- | --- |
 | Liste | `list[Task]` | [Harbor.cs:38](HarborSim/Simulation/Harbor.cs#L38) | `_pendingTasks = new List<Task>();` | 3ddf69c |
-| Element entfernen | `del liste[i]` | [Harbor.cs:121](HarborSim/Simulation/Harbor.cs#L121) | `_pendingTasks.RemoveAt(index);` | 2ba16c1 |
-| Liste kopieren | `list(alt)` | [Harbor.cs:55](HarborSim/Simulation/Harbor.cs#L55) | `new List<Ship>(_ships)` | a104009 |
+| Element entfernen | `del liste[i]` | [Harbor.cs:117](HarborSim/Simulation/Harbor.cs#L117) | `_pendingTasks.RemoveAt(index);` | 2ba16c1 |
+| Liste kopieren | `list(alt)` | [StaffPool.cs:16](HarborSim/Staff/StaffPool.cs#L16) | `new List<Worker>(workers)` | a492597 |
 | Dictionary | `dict[str, bool]` | [Program.cs:29](HarborSim/Program.cs#L29) | `Dictionary<string, bool> _shipAvailable` | a104009 |
 | Schlüssel vorhanden? | `name in d` | [Program.cs:263](HarborSim/Program.cs#L263) | `available.ContainsKey(name)` | b00b27d |
 | IComparable (Klasse sortiert sich selbst) | `__lt__` | [Worker.cs:9](HarborSim/Staff/Worker.cs#L9) | `public class Worker : IComparable<Worker>` | 3ddf69c |
-| CompareTo | `__lt__` | [Worker.cs:58](HarborSim/Staff/Worker.cs#L58) | `public int CompareTo(Worker other)` | 3ddf69c |
+| CompareTo | `__lt__` | [Worker.cs:77](HarborSim/Staff/Worker.cs#L77) | `public int CompareTo(Worker other)` | 3ddf69c |
 | Sort() mit IComparable | `liste.sort()` | [StaffPool.cs:28](HarborSim/Staff/StaffPool.cs#L28) | `_workers.Sort();` | a492597 |
-| IComparer (eigene Sortierklasse) | `key=...` | [ShipComparer.cs:14](HarborSim/Ships/ShipComparer.cs#L14) | `public class ShipComparer : IComparer<Ship>` | a104009 |
-| Sort() mit IComparer | `sorted(l, key=...)` | [Harbor.cs:56](HarborSim/Simulation/Harbor.cs#L56) | `sortedShips.Sort(new ShipComparer());` | a104009 |
 
 ### UE07 · Fehlerbehandlung
 
@@ -194,7 +195,7 @@ der Commit zeigt, in welchem Schritt die Stelle entstanden ist.
 | Datei-Fehler fangen | `except OSError` | [Program.cs:346](HarborSim/Program.cs#L346) | `catch (IOException e)` | b00b27d |
 | Datei lesen | `open(p).read().splitlines()` | [Program.cs:338](HarborSim/Program.cs#L338) | `File.ReadAllLines(path)` | b00b27d |
 | Exception werfen | `raise ValueError(...)` | [Ship.cs:41](HarborSim/Ships/Ship.cs#L41) | `throw new ArgumentException("Der Name` | b00b27d |
-| ungültiger Zustand | `raise RuntimeError` | [Ship.cs:129](HarborSim/Ships/Ship.cs#L129) | `throw new InvalidOperationException(` | 2476bc9 |
+| ungültiger Zustand | `raise RuntimeError` | [Ship.cs:144](HarborSim/Ships/Ship.cs#L144) | `throw new InvalidOperationException(` | 2476bc9 |
 | TryParse statt Absturz | `try: int(s)` | [Program.cs:130](HarborSim/Program.cs#L130) | `int.TryParse(line.Trim(), out number)` | b00b27d |
 | Zahl kulturunabhängig lesen | `float("16.2")` | [Program.cs:454](HarborSim/Program.cs#L454) | `CultureInfo.InvariantCulture, out value` | b00b27d |
 | Datum mit Format lesen | `strptime` | [Program.cs:92](HarborSim/Program.cs#L92) | `DateTime.TryParseExact(args[0], "yyyy-MM-dd"` | b00b27d |

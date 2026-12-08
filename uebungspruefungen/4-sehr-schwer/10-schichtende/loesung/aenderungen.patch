@@ -1,33 +1,33 @@
 diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 03178d1..15b14f2 100644
+index 45e6ded..d144dd5 100644
 --- a/HarborSim/Simulation/Harbor.cs
 +++ b/HarborSim/Simulation/Harbor.cs
-@@ -157,7 +157,7 @@ namespace HarborSim
+@@ -160,7 +160,7 @@ namespace HarborSim
              {
-                 requirement = ship.LoadingStaff;
+                 requirement = ship.GetLoadingStaff();
              }
--            return StaffPool.TrySelect(requirement, out selected);
-+            return StaffPool.TrySelect(requirement, ship.GetDuration(task.Type), out selected);
+-            return _staffPool.TrySelect(requirement, out selected);
++            return _staffPool.TrySelect(requirement, ship.GetDuration(task.GetTaskType()), out selected);
          }
  
          // Springt zur kleinsten Endzeit aller laufenden Tasks.
-@@ -217,6 +217,9 @@ namespace HarborSim
+@@ -220,6 +220,9 @@ namespace HarborSim
              Console.WriteLine($"Ende der Simulation: {_currentTime:dddd, dd.MM.yyyy HH:mm}");
              Console.WriteLine($"Dauer: {(int)duration.TotalHours} h {duration.Minutes} min");
              Console.WriteLine($"Abgeschlossene Tasks: {_finishedTasks.Count} von {taskCount}");
 +            Console.WriteLine("Arbeitszeit je Mitarbeiter (höchstens 8 h):");
 +            // GetWorkTimeReport endet schon mit einem Zeilenumbruch -> Write statt WriteLine
-+            Console.Write(StaffPool.GetWorkTimeReport());
++            Console.Write(_staffPool.GetWorkTimeReport());
  
              if (_pendingTasks.Count == 0)
              {
 diff --git a/HarborSim/Simulation/Task.cs b/HarborSim/Simulation/Task.cs
-index a1679e0..fdb547b 100644
+index 8c32686..417c378 100644
 --- a/HarborSim/Simulation/Task.cs
 +++ b/HarborSim/Simulation/Task.cs
-@@ -42,7 +42,7 @@ namespace HarborSim
+@@ -57,7 +57,7 @@ namespace HarborSim
              // Erst jetzt werden die Mitarbeiter beschäftigt
-             foreach (Worker worker in Workers)
+             foreach (Worker worker in _workers)
              {
 -                worker.StartTask();
 +                worker.StartTask(GetDuration());
@@ -35,7 +35,7 @@ index a1679e0..fdb547b 100644
          }
  
 diff --git a/HarborSim/Staff/StaffPool.cs b/HarborSim/Staff/StaffPool.cs
-index 89ffcf0..805cf71 100644
+index bf27b47..63be136 100644
 --- a/HarborSim/Staff/StaffPool.cs
 +++ b/HarborSim/Staff/StaffPool.cs
 @@ -21,7 +21,7 @@ namespace HarborSim
@@ -48,9 +48,9 @@ index 89ffcf0..805cf71 100644
              // Sortieren mit Worker.CompareTo -> Beginner zuerst.
              // So wird immer die niedrigste noch ausreichende Qualifikation gewählt.
 @@ -44,7 +44,8 @@ namespace HarborSim
-                         bool fits = !worker.IsBusy
-                             && worker.SkillType == skillType
-                             && worker.SkillLevel >= skillLevel
+                         bool fits = !worker.GetIsBusy()
+                             && worker.GetSkillType() == skillType
+                             && worker.GetSkillLevel() >= skillLevel
 -                            && !selected.Contains(worker);
 +                            && !selected.Contains(worker)
 +                            && worker.HasTimeFor(duration);
@@ -69,12 +69,12 @@ index 89ffcf0..805cf71 100644
 +            string report = "";
 +            foreach (Worker worker in _workers)
 +            {
-+                if (worker.WorkTime == TimeSpan.Zero)
++                if (worker.GetWorkTime() == TimeSpan.Zero)
 +                {
 +                    continue;
 +                }
-+                TimeSpan time = worker.WorkTime;
-+                report += $"  {worker.Name}: {(int)time.TotalHours} h {time.Minutes} min" + Environment.NewLine;
++                TimeSpan time = worker.GetWorkTime();
++                report += $"  {worker.GetName()}: {(int)time.TotalHours} h {time.Minutes} min" + Environment.NewLine;
 +            }
 +            return report;
 +        }
@@ -83,53 +83,62 @@ index 89ffcf0..805cf71 100644
          public string GetDescription()
          {
 diff --git a/HarborSim/Staff/Worker.cs b/HarborSim/Staff/Worker.cs
-index cbd9310..13425d2 100644
+index b6294c3..a5e2476 100644
 --- a/HarborSim/Staff/Worker.cs
 +++ b/HarborSim/Staff/Worker.cs
-@@ -12,6 +12,9 @@ namespace HarborSim
+@@ -12,12 +12,17 @@ namespace HarborSim
          // Jeder neue Worker holt sich die nächste freie Nummer -> eindeutige ID.
          private static int _nextId = 1;
  
 +        // Länger als eine Schicht (8 h) darf niemand arbeiten
 +        private static readonly TimeSpan MaxWorkTime = TimeSpan.FromHours(8);
 +
-         // Property mit "private set": von außen nur lesbar, ändern nur innerhalb der Klasse
-         // (Python: @property ohne Setter)
-         public int Id { get; private set; }
-@@ -19,6 +22,8 @@ namespace HarborSim
-         public SkillType SkillType { get; private set; }
-         public SkillLevel SkillLevel { get; private set; }
-         public bool IsBusy { get; private set; }
+         // private = von außen nicht sichtbar, gelesen wird über die Get-Methoden
+         private int _id;
+         private string _name;
+         private SkillType _skillType;
+         private SkillLevel _skillLevel;
+         private bool _isBusy;
 +        // Summe der Dauer aller Tasks, an denen der Mitarbeiter gearbeitet hat
-+        public TimeSpan WorkTime { get; private set; }
++        private TimeSpan _workTime;
  
          // Konstruktor (Python: __init__)
          public Worker(string name, SkillType skillType, SkillLevel skillLevel)
-@@ -34,10 +39,18 @@ namespace HarborSim
-             SkillType = skillType;
-             SkillLevel = skillLevel;
-             IsBusy = false;
-+            WorkTime = TimeSpan.Zero;
+@@ -33,6 +38,7 @@ namespace HarborSim
+             _skillType = skillType;
+             _skillLevel = skillLevel;
+             _isBusy = false;
++            _workTime = TimeSpan.Zero;
+         }
+ 
+         public string GetName()
+@@ -55,8 +61,20 @@ namespace HarborSim
+             return _isBusy;
+         }
+ 
++        public TimeSpan GetWorkTime()
++        {
++            return _workTime;
 +        }
 +
 +        // Passt ein Task dieser Dauer noch in die Schicht?
 +        public bool HasTimeFor(TimeSpan duration)
 +        {
-+            return WorkTime + duration <= MaxWorkTime;
-         }
- 
++            return _workTime + duration <= MaxWorkTime;
++        }
++
          // Wird beim tatsächlichen Start eines Tasks aufgerufen.
 -        public void StartTask()
 +        // Die ganze Dauer zählt sofort zur Arbeitszeit, der Task läuft ja sicher bis zum Ende.
 +        public void StartTask(TimeSpan duration)
          {
              // Ein beschäftigter Mitarbeiter darf keinem zweiten Task zugewiesen werden.
-             if (IsBusy)
-@@ -45,6 +58,7 @@ namespace HarborSim
-                 throw new InvalidOperationException($"{Name} ist bereits beschäftigt.");
+             if (_isBusy)
+@@ -64,6 +82,7 @@ namespace HarborSim
+                 throw new InvalidOperationException($"{_name} ist bereits beschäftigt.");
              }
-             IsBusy = true;
-+            WorkTime += duration;
+             _isBusy = true;
++            _workTime += duration;
          }
  
          public void EndTask()

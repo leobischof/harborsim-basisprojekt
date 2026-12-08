@@ -31,7 +31,7 @@ Mit den normalen Daten und 3 Docks:
 === Übersicht ===
 Start: Montag, 23.11.2026 06:00
 Docks: 3 (Wassertiefe: 6 m, 8,5 m, 11 m)
-Schiffe, sortiert nach Länge:
+Schiffe:
   ...
 Passt in kein Dock: Grand Meridian (12,1 m Tiefgang)
 Mitarbeiter:

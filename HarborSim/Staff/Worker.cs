@@ -12,13 +12,12 @@ namespace HarborSim
         // Jeder neue Worker holt sich die nächste freie Nummer -> eindeutige ID.
         private static int _nextId = 1;
 
-        // Property mit "private set": von außen nur lesbar, ändern nur innerhalb der Klasse
-        // (Python: @property ohne Setter)
-        public int Id { get; private set; }
-        public string Name { get; private set; }
-        public SkillType SkillType { get; private set; }
-        public SkillLevel SkillLevel { get; private set; }
-        public bool IsBusy { get; private set; }
+        // private = von außen nicht sichtbar, gelesen wird über die Get-Methoden
+        private int _id;
+        private string _name;
+        private SkillType _skillType;
+        private SkillLevel _skillLevel;
+        private bool _isBusy;
 
         // Konstruktor (Python: __init__)
         public Worker(string name, SkillType skillType, SkillLevel skillLevel)
@@ -28,28 +27,48 @@ namespace HarborSim
             {
                 throw new ArgumentException("Der Name eines Mitarbeiters darf nicht leer sein.");
             }
-            Id = _nextId;
+            _id = _nextId;
             _nextId++;
-            Name = name;
-            SkillType = skillType;
-            SkillLevel = skillLevel;
-            IsBusy = false;
+            _name = name;
+            _skillType = skillType;
+            _skillLevel = skillLevel;
+            _isBusy = false;
+        }
+
+        public string GetName()
+        {
+            return _name;
+        }
+
+        public SkillType GetSkillType()
+        {
+            return _skillType;
+        }
+
+        public SkillLevel GetSkillLevel()
+        {
+            return _skillLevel;
+        }
+
+        public bool GetIsBusy()
+        {
+            return _isBusy;
         }
 
         // Wird beim tatsächlichen Start eines Tasks aufgerufen.
         public void StartTask()
         {
             // Ein beschäftigter Mitarbeiter darf keinem zweiten Task zugewiesen werden.
-            if (IsBusy)
+            if (_isBusy)
             {
-                throw new InvalidOperationException($"{Name} ist bereits beschäftigt.");
+                throw new InvalidOperationException($"{_name} ist bereits beschäftigt.");
             }
-            IsBusy = true;
+            _isBusy = true;
         }
 
         public void EndTask()
         {
-            IsBusy = false;
+            _isBusy = false;
         }
 
         // Vergleich für Sort(): negativ = this kommt zuerst, 0 = gleich, positiv = other zuerst.
@@ -57,10 +76,10 @@ namespace HarborSim
         // damit die Reihenfolge immer gleich ist.
         public int CompareTo(Worker other)
         {
-            int result = SkillLevel.CompareTo(other.SkillLevel);
+            int result = _skillLevel.CompareTo(other._skillLevel);
             if (result == 0)
             {
-                result = Id.CompareTo(other.Id);
+                result = _id.CompareTo(other._id);
             }
             return result;
         }
@@ -68,7 +87,7 @@ namespace HarborSim
         // $"..." = interpolierter String (Python: f"...")
         public string GetDescription()
         {
-            return $"#{Id} {Name} ({SkillType}, {SkillLevel})";
+            return $"#{_id} {_name} ({_skillType}, {_skillLevel})";
         }
     }
 }

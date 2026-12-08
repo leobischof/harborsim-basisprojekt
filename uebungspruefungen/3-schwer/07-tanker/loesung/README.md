@@ -7,7 +7,7 @@ Datei `Ships/TankerShip.cs` und in `Program.cs` ein neuer `case` in `ParseShip`.
 
 Ein neuer Schiffstyp ist eine neue **Unterklasse** von `Ship`, genau wie `CargoShip` und
 `PassengerShip`. Der Rest des Programms (Harbor, StaffPool, Übersicht) arbeitet nur mit `Ship`
-und muss deshalb gar nicht angefasst werden. Er ruft `LoadingStaff`, `GetDuration`,
+und muss deshalb gar nicht angefasst werden. Er ruft `GetLoadingStaff`, `GetDuration`,
 `GetDescription` und `Load` auf, und C# nimmt automatisch die Version des Tankers
 (Python: Methoden in der Unterklasse überschreiben).
 
@@ -27,11 +27,11 @@ public class TankerShip : Ship                  // Python: class TankerShip(Ship
     }
 ```
 
-Das Personal holt sich zuerst den normalen Bedarf mit `base.LoadingStaff` und ergänzt dann die
+Das Personal holt sich zuerst den normalen Bedarf mit `base.GetLoadingStaff()` und ergänzt dann die
 Hafenarbeiter für die Schläuche mit der vorhandenen Hilfsmethode `AddStaffWithLeader`:
 
 ```csharp
-SkillMatrix staff = base.LoadingStaff;
+SkillMatrix staff = base.GetLoadingStaff();
 int count = (int)Math.Ceiling(_cubicMeters / 5000.0);
 ...
 AddStaffWithLeader(staff, SkillType.DockWorker, count, leaderLevel);
