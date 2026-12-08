@@ -35,7 +35,7 @@ Zeile 6 in ships.csv übersprungen: Beam "abc" ist keine Zahl
 HarborSim – Hafensimulation
 4 Schiffe und 13 Mitarbeiter eingelesen.
 ...
-Schiffe, sortiert nach Länge:
+Schiffe:
   #5 Baltic Venture, 92 m lang, 16,2 m breit, 5,4 m Tiefgang, Frachtschiff mit 120 Containern
 ```
 

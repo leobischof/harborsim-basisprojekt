@@ -28,9 +28,9 @@ Zeilen mit `unbekannter Schiffstyp "Tanker"`.
 Aus der Simulation mit zwei Tankern (Szenario `mit-tankern`):
 
 ```
-Schiffe, sortiert nach Länge:
+Schiffe:
   #5 Baltic Venture, 92 m lang, 16,2 m breit, 5,4 m Tiefgang, Frachtschiff mit 120 Containern
-  #8 Polarstern, 96 m lang, 17,4 m breit, 6,3 m Tiefgang, Tanker mit 3500 m³ Ladung
+  #6 Nordlicht, 182 m lang, 32,2 m breit, 11,5 m Tiefgang, Tanker mit 12000 m³ Ladung
   ...
 06:30  START  Loading   | Nordlicht | 06:30-07:50 | Freya, Gabriel, Helena, Isaac, Caleb, Diana, Adrian
 ...
@@ -48,7 +48,7 @@ Nordlicht (182 m, 12000 m³) braucht beim Beladen 4 Hafenarbeiter nach Länge (e
 
 ## Hinweise
 
-- Vorbild ist `CargoShip` im Ordner `Ships/`: Konstruktor mit Prüfung, `LoadingStaff`,
+- Vorbild ist `CargoShip` im Ordner `Ships/`: Konstruktor mit Prüfung, `GetLoadingStaff`,
   `GetDuration`, `GetDescription` und `Load`.
 - `Load` ist in `Ship` `abstract`: Ohne eigenes `Load` lässt sich `TankerShip` nicht kompilieren.
 - Teilen mit `200` statt `200.0` rechnet mit ganzen Zahlen (Python: `//` statt `/`).

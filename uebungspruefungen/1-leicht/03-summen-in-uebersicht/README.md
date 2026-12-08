@@ -1,6 +1,6 @@
 # Aufgabe 3 – Container und Passagiere gesamt in der Übersicht
 
-**Stufe:** leicht · **Zielzeit:** 10 Minuten · **Stoff:** Properties, Schleifen, `is` und Cast (UE03–UE05)
+**Stufe:** leicht · **Zielzeit:** 10 Minuten · **Stoff:** Get-Methoden, Schleifen, `is` und Cast (UE03–UE05)
 
 ## Ausgangslage
 
@@ -22,7 +22,7 @@ wie viele Container insgesamt verladen werden und wie viele Passagiere an Bord g
 ## Beispielausgabe (Ausschnitt, normale Daten)
 
 ```
-Schiffe, sortiert nach Länge:
+Schiffe:
   #11 Baltic Venture, 92 m lang, 16,2 m breit, 5,4 m Tiefgang, Frachtschiff mit 120 Containern
   ...
   #20 Grand Horizon, 316 m lang, 44,6 m breit, 8,9 m Tiefgang, Passagierschiff mit 3200 Passagieren
@@ -39,7 +39,7 @@ Die vollständige Soll-Ausgabe liegt in `test/normale-daten/expected.txt`.
 - Die Übersicht druckt `Harbor.PrintOverview` in `Simulation/Harbor.cs`.
 - Die Liste enthält `Ship`-Objekte. Ob ein Schiff in Wirklichkeit ein `CargoShip` ist, prüft man mit
   `is` (Python: `isinstance`). Danach kommt man mit einem Cast an dessen eigene Members.
-- `Ships/CargoShip.cs` und `Ships/PassengerShip.cs` brauchen dafür je eine Property, die nur `get` hat.
+- `Ships/CargoShip.cs` und `Ships/PassengerShip.cs` brauchen dafür je eine Get-Methode, die das Feld zurückgibt.
 
 ## Testen
 

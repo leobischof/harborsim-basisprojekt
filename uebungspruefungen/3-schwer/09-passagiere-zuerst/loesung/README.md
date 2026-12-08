@@ -6,20 +6,20 @@ Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroff
 
 ## Idee
 
-**1. Die Schiffe sagen selbst, ob sie Vorrang haben.** `Ship` bekommt eine virtuelle Property,
+**1. Die Schiffe sagen selbst, ob sie Vorrang haben.** `Ship` bekommt eine virtuelle Methode,
 `PassengerShip` überschreibt sie:
 
 ```csharp
 // Ship.cs
-public virtual bool HasPriority
+public virtual bool GetHasPriority()
 {
-    get { return false; }
+    return false;
 }
 
 // PassengerShip.cs
-public override bool HasPriority
+public override bool GetHasPriority()
 {
-    get { return true; }
+    return true;
 }
 ```
 
@@ -32,15 +32,15 @@ zuerst kommt, und eine positive, wenn `y` zuerst kommt:
 ```csharp
 public int Compare(Ship x, Ship y)
 {
-    if (x.HasPriority && !y.HasPriority)
+    if (x.GetHasPriority() && !y.GetHasPriority())
     {
         return -1;                  // x hat Vorrang, y nicht
     }
-    if (!x.HasPriority && y.HasPriority)
+    if (!x.GetHasPriority() && y.GetHasPriority())
     {
         return 1;                   // y hat Vorrang, x nicht
     }
-    return x.Id.CompareTo(y.Id);    // gleicher Vorrang: CSV-Reihenfolge
+    return x.GetId().CompareTo(y.GetId());   // gleicher Vorrang: CSV-Reihenfolge
 }
 ```
 
@@ -62,10 +62,10 @@ und startet alles, was gerade möglich ist.
 
 ## Warum so
 
-- **Property statt `if (ship is PassengerShip)`:** Ein neuer Schiffstyp mit Vorrang (z. B. ein
-  Rettungsschiff) überschreibt einfach `HasPriority`. `Harbor` muss dafür nicht geändert werden.
-- **Eigene Comparer-Klasse:** genau wie `ShipComparer` für die Übersicht. So gibt es zwei
-  Sortierregeln nebeneinander, ohne dass `Ship` eine davon fest einbaut.
+- **Virtuelle Methode statt `if (ship is PassengerShip)`:** Ein neuer Schiffstyp mit Vorrang (z. B. ein
+  Rettungsschiff) überschreibt einfach `GetHasPriority()`. `Harbor` muss dafür nicht geändert werden.
+- **Eigene Comparer-Klasse:** So baut `Ship` keine feste Sortierung ein, und die Übersicht bleibt
+  in CSV-Reihenfolge.
 - **Id als Gleichstand-Regel:** `List.Sort` ist nicht stabil. Bis 16 Elemente sortiert .NET zwar
   so, dass gleiche Elemente in Ruhe bleiben, ab 17 ist das nicht mehr sicher. Ohne den
   Id-Vergleich besteht `normale-daten` (10 Schiffe) trotzdem, `viele-schiffe` (18 Schiffe) aber

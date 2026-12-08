@@ -5,18 +5,18 @@ Dateien: `CargoShip.cs`, `PassengerShip.cs` und `Harbor.cs`.
 
 ## Idee
 
-1. **Lesezugriff schaffen:** Das Feld bleibt `private`, dazu kommt eine Property nur mit `get`
-   (Python: `@property` ohne Setter):
+1. **Lesezugriff schaffen:** Das Feld bleibt `private`, dazu kommt eine Get-Methode, die es nur zurückgibt
+   (wie `GetName()` in `Ship`):
    ```csharp
-   public int ContainerNumber
+   public int GetContainerNumber()
    {
-       get { return _containerNumber; }
+       return _containerNumber;
    }
    ```
-   Dasselbe gibt es als `PassengerNumber` in `PassengerShip`.
+   Dasselbe gibt es als `GetPassengerNumber()` in `PassengerShip`.
 2. **Summieren in `PrintOverview`:** Eine Schleife über alle Schiffe. `is` prüft den echten Typ,
-   der Cast `((CargoShip)ship)` macht aus dem `Ship` wieder ein `CargoShip`, damit man an
-   `ContainerNumber` kommt:
+   der Cast `((CargoShip)ship)` macht aus dem `Ship` wieder ein `CargoShip`, damit man
+   `GetContainerNumber()` aufrufen kann:
    ```csharp
    int containers = 0;
    int passengers = 0;
@@ -24,11 +24,11 @@ Dateien: `CargoShip.cs`, `PassengerShip.cs` und `Harbor.cs`.
    {
        if (ship is CargoShip)
        {
-           containers += ((CargoShip)ship).ContainerNumber;
+           containers += ((CargoShip)ship).GetContainerNumber();
        }
        else if (ship is PassengerShip)
        {
-           passengers += ((PassengerShip)ship).PassengerNumber;
+           passengers += ((PassengerShip)ship).GetPassengerNumber();
        }
    }
    Console.WriteLine($"Container gesamt: {containers}");
@@ -37,8 +37,8 @@ Dateien: `CargoShip.cs`, `PassengerShip.cs` und `Harbor.cs`.
 
 ## Warum so
 
-- Ohne Cast kennt der Compiler nur `Ship`, und `Ship` hat kein `ContainerNumber`. In Python würde
-  man das Attribut einfach abrufen, C# prüft den Typ schon beim Übersetzen.
+- Ohne Cast kennt der Compiler nur `Ship`, und `Ship` hat kein `GetContainerNumber()`. In Python würde
+  man die Methode einfach aufrufen, C# prüft den Typ schon beim Übersetzen.
 - Die Summen beginnen bei `0`. Gibt es keine Schiffe eines Typs, steht deshalb automatisch `0` da
   (Anforderung 2).
 - Kontrolle von Hand mit `ships.csv`: Container 120 + 340 + 650 + 1100 + 1800 = 4010,

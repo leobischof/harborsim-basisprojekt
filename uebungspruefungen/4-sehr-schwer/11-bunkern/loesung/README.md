@@ -10,14 +10,11 @@ Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroff
 **2. Das Schiff weiß, was Bunkern braucht** (`Ship.cs`):
 
 ```csharp
-public SkillMatrix BunkeringStaff
+public SkillMatrix GetBunkeringStaff()
 {
-    get
-    {
-        SkillMatrix staff = new SkillMatrix();
-        AddStaffWithLeader(staff, SkillType.DockWorker, 2, SkillLevel.Qualified);
-        return staff;
-    }
+    SkillMatrix staff = new SkillMatrix();
+    AddStaffWithLeader(staff, SkillType.DockWorker, 2, SkillLevel.Qualified);
+    return staff;
 }
 
 // in GetDuration:
@@ -39,19 +36,19 @@ Weg wie `Ship.Load()` beim Loading.
 _pendingTasks.Add(new Task(TaskType.Bunkering, ship));   // nach Loading, vor Undocking
 
 // in CanStartTask:
-if (task.Type == TaskType.Bunkering && HasPendingTask(ship, TaskType.Loading))
+if (task.GetTaskType() == TaskType.Bunkering && HasPendingTask(ship, TaskType.Loading))
 {
     return false;
 }
-if (task.Type == TaskType.Undocking
+if (task.GetTaskType() == TaskType.Undocking
     && (HasPendingTask(ship, TaskType.Loading) || HasPendingTask(ship, TaskType.Bunkering)))
 {
     return false;
 }
 ...
-else if (task.Type == TaskType.Bunkering)
+else if (task.GetTaskType() == TaskType.Bunkering)
 {
-    requirement = ship.BunkeringStaff;
+    requirement = ship.GetBunkeringStaff();
 }
 ```
 
@@ -60,8 +57,8 @@ Parameter, so braucht man nicht für jeden Typ eine eigene, fast gleiche Methode
 
 ## Warum so
 
-- **Bedarf und Dauer gehören zum Schiff:** Dort stehen auch `DockingStaff`, `LoadingStaff` und
-  `GetDuration`. `BunkeringStaff` ist nicht `virtual`, weil die Regel für alle Schiffstypen gleich
+- **Bedarf und Dauer gehören zum Schiff:** Dort stehen auch `GetDockingStaff`, `GetLoadingStaff` und
+  `GetDuration`. `GetBunkeringStaff` ist nicht `virtual`, weil die Regel für alle Schiffstypen gleich
   ist. `CanDoTask` muss nicht geändert werden: Alles außer Docking geht nur im angedockten Zustand,
   das passt auch fürs Bunkern.
 - **Die Reihenfolge braucht beide Regeln.** Ohne die Bunkern-Regel würde ein Schiff bunkern, bevor

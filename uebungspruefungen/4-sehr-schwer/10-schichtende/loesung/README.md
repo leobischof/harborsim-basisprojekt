@@ -10,18 +10,23 @@ Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroff
 ```csharp
 private static readonly TimeSpan MaxWorkTime = TimeSpan.FromHours(8);
 
-public TimeSpan WorkTime { get; private set; }   // im Konstruktor: TimeSpan.Zero
+private TimeSpan _workTime;                      // im Konstruktor: TimeSpan.Zero
+
+public TimeSpan GetWorkTime()
+{
+    return _workTime;
+}
 
 public bool HasTimeFor(TimeSpan duration)
 {
-    return WorkTime + duration <= MaxWorkTime;
+    return _workTime + duration <= MaxWorkTime;
 }
 
 public void StartTask(TimeSpan duration)          // vorher ohne Parameter
 {
     ...
-    IsBusy = true;
-    WorkTime += duration;
+    _isBusy = true;
+    _workTime += duration;
 }
 ```
 
@@ -35,14 +40,14 @@ hier nicht, weil `TimeSpan.FromHours(8)` ein Methodenaufruf ist.
 ```csharp
 public bool TrySelect(SkillMatrix requirement, TimeSpan duration, out List<Worker> selected)
 ...
-bool fits = !worker.IsBusy
-    && worker.SkillType == skillType
-    && worker.SkillLevel >= skillLevel
+bool fits = !worker.GetIsBusy()
+    && worker.GetSkillType() == skillType
+    && worker.GetSkillLevel() >= skillLevel
     && !selected.Contains(worker)
     && worker.HasTimeFor(duration);
 ```
 
-`Harbor.CanStartTask` ruft sie mit `ship.GetDuration(task.Type)` auf.
+`Harbor.CanStartTask` ruft sie mit `ship.GetDuration(task.GetTaskType())` auf.
 
 **4. Ausgabe:** `StaffPool.GetWorkTimeReport()` sortiert `_workers` (Level, dann Id), überspringt
 alle mit `TimeSpan.Zero` und baut die Zeilen zusammen. `Harbor.PrintSummary` schreibt die

@@ -6,15 +6,15 @@ Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroff
 
 ## Idee
 
-Eine zweite Sortierregel bekommt eine **eigene Comparer-Klasse**, genau wie `ShipComparer` für die
-Länge:
+Die Sortierregel bekommt eine **eigene Comparer-Klasse**. Das Prinzip ist dasselbe wie bei
+`Worker.CompareTo`, nur vergleicht hier eine fremde Klasse zwei Schiffe:
 
 ```csharp
 public class ShipNameComparer : IComparer<Ship>
 {
     public int Compare(Ship x, Ship y)
     {
-        return string.Compare(x.Name, y.Name, StringComparison.Ordinal);
+        return string.Compare(x.GetName(), y.GetName(), StringComparison.Ordinal);
     }
 }
 ```
@@ -36,7 +36,8 @@ sorted.Sort(new ShipNameComparer());
   unter `Verfügbarkeit ändern` → `Schiffe` danach anders nummeriert (Anforderung 4). Genau das
   prüft das Szenario `reihenfolge-bleibt`. Die Simulation merkt davon nichts, weil sie die CSV
   bei jedem Lauf frisch einliest.
-- Eigene Klasse statt Änderung an `ShipComparer`: Die Länge-Sortierung der Übersicht soll bleiben.
+- Eigene Klasse statt `IComparable` in `Ship`: Ship bekommt so keine feste Sortierung eingebaut,
+  und eine weitere Sortierregel wäre einfach eine weitere Comparer-Klasse.
 - `Ordinal` vergleicht Zeichen für Zeichen, unabhängig von der Spracheinstellung des Rechners.
 
 ## Prüfen

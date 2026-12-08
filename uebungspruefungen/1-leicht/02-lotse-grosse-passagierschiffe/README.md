@@ -40,8 +40,8 @@ Experten-Lotsen. Die vollständige Soll-Ausgabe liegt in `test/grenzfall-1500/ex
 
 ## Hinweise
 
-- Den Personalbedarf beim Beladen berechnet jede Schiffsklasse selbst in der Property
-  `LoadingStaff`. Gesucht ist die Version in `Ships/PassengerShip.cs`.
+- Den Personalbedarf beim Beladen berechnet jede Schiffsklasse selbst in der Methode
+  `GetLoadingStaff()`. Gesucht ist die Version in `Ships/PassengerShip.cs`.
 - Personal fügt man einer `SkillMatrix` mit `Add(skillType, level, anzahl)` hinzu.
 
 ## Testen

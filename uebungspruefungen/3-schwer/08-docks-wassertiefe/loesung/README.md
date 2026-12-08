@@ -22,7 +22,7 @@ Drei kleine Methoden machen den Rest:
 ```csharp
 private bool FitsDock(Ship ship, int index)      // passt das Schiff in Dock index?
 {
-    return ship.Draft < _dockDepths[index];
+    return ship.GetDraft() < _dockDepths[index];
 }
 
 private bool FitsAnyDock(Ship ship) { ... }     // passt es in irgendein Dock?
