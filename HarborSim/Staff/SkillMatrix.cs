@@ -18,6 +18,7 @@ namespace HarborSim
         // Zeile = SkillType, Spalte = SkillLevel. Zugriff mit _matrix[zeile, spalte].
         private int[,] _matrix;
 
+
         public SkillMatrix()
         {
             // Enum.GetValues liefert alle Werte eines enums -> Anzahl Zeilen bzw. Spalten.
@@ -27,6 +28,7 @@ namespace HarborSim
             _matrix = new int[typeCount, levelCount];
         }
 
+
         // Erhöht den Bedarf für eine Kombination aus SkillType und SkillLevel.
         public void Add(SkillType skillType, SkillLevel skillLevel, int count)
         {
@@ -34,9 +36,11 @@ namespace HarborSim
             {
                 throw new ArgumentException("Die Anzahl darf nicht negativ sein.");
             }
+
             // (int) wandelt den enum-Wert in seine Zahl um (Pilot -> 0, DockWorker -> 1, ...)
             _matrix[(int)skillType, (int)skillLevel] += count;
         }
+
 
         // Bedarf für genau einen SkillType und ein SkillLevel.
         public int GetCount(SkillType skillType, SkillLevel skillLevel)

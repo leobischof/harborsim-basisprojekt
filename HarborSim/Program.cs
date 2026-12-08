@@ -25,11 +25,13 @@ namespace HarborSim
         // Die Listen dienen nur der Anzeige im Menü (Nummer -> Name).
         private static List<Ship> _menuShips;
         private static List<Worker> _menuWorkers;
+
         // Verfügbarkeit: Name -> verfügbar (Python: dict[str, bool])
         private static Dictionary<string, bool> _shipAvailable = new Dictionary<string, bool>();
         private static Dictionary<string, bool> _workerAvailable = new Dictionary<string, bool>();
         private static int _dockCount = DefaultDockCount;
         private static DateTime _startTime;
+
 
         static void Main(string[] args)
         {
@@ -40,11 +42,13 @@ namespace HarborSim
             _startTime = GetStartTime(args);
             _menuShips = LoadShips(ShipsPath);
             _menuWorkers = LoadWorkers(WorkersPath);
+
             // Am Anfang sind alle verfügbar
             foreach (Ship ship in _menuShips)
             {
                 _shipAvailable[ship.GetName()] = true;
             }
+
             foreach (Worker worker in _menuWorkers)
             {
                 _workerAvailable[worker.GetName()] = true;
@@ -82,6 +86,7 @@ namespace HarborSim
             Console.WriteLine("Programm beendet.");
         }
 
+
         // Startzeit: Datum aus dem Argument (yyyy-MM-dd) oder folgender Werktag, jeweils 06:00.
         // Das Argument macht die Tests reproduzierbar.
         private static DateTime GetStartTime(string[] args)
@@ -94,6 +99,7 @@ namespace HarborSim
                 {
                     return date.AddHours(6);
                 }
+
                 Console.WriteLine($"Ungültiges Startdatum \"{args[0]}\" (Format yyyy-MM-dd), nehme den folgenden Werktag.");
             }
 
@@ -103,8 +109,10 @@ namespace HarborSim
             {
                 start = start.AddDays(1);
             }
+
             return start;
         }
+
 
         // Fragt so lange nach, bis eine ganze Zahl von min bis max eingegeben wird.
         // Keine Eingabe mehr (null) -> EndOfInput, damit das Programm sauber endet.
@@ -119,6 +127,7 @@ namespace HarborSim
                     Console.WriteLine();
                     return EndOfInput;
                 }
+
                 // Kommt die Eingabe aus einer Datei (Tests), sieht man sie sonst nicht in der Ausgabe
                 if (Console.IsInputRedirected)
                 {
@@ -131,9 +140,11 @@ namespace HarborSim
                 {
                     return number;
                 }
+
                 Console.WriteLine($"Ungültige Eingabe, bitte eine Zahl von {min} bis {max} eingeben.");
             }
         }
+
 
         // Untermenü: Mitarbeiter, Schiffe oder Docks ändern.
         private static void ChangeAvailability()
@@ -165,6 +176,7 @@ namespace HarborSim
             }
         }
 
+
         // Mitarbeiter an- und abwesend schalten.
         private static void ToggleWorkers()
         {
@@ -175,8 +187,10 @@ namespace HarborSim
                 names.Add(worker.GetName());
                 labels.Add($"{worker.GetName()} ({worker.GetSkillType()}, {worker.GetSkillLevel()})");
             }
+
             ToggleAvailability("Mitarbeiter", names, labels, _workerAvailable);
         }
+
 
         // Schiffe ein- und ausplanen.
         private static void ToggleShips()
@@ -188,8 +202,10 @@ namespace HarborSim
                 names.Add(ship.GetName());
                 labels.Add($"{ship.GetName()} ({ship.GetLength()} m)");
             }
+
             ToggleAvailability("Schiffe", names, labels, _shipAvailable);
         }
+
 
         // Gemeinsame Liste für Mitarbeiter und Schiffe: nummeriert anzeigen,
         // über die Nummer umschalten, 0 = zurück.
@@ -213,10 +229,12 @@ namespace HarborSim
                 {
                     return;
                 }
+
                 string name = names[number - 1];
                 available[name] = !available[name];
             }
         }
+
 
         private static void ChangeDockCount()
         {
@@ -225,8 +243,10 @@ namespace HarborSim
             {
                 return;
             }
+
             _dockCount = count;
         }
+
 
         // Ein Simulationslauf mit frisch eingelesenen Daten.
         // Frisch einlesen, weil Schiffe und Mitarbeiter nach einem Lauf noch Zustände
@@ -256,12 +276,14 @@ namespace HarborSim
             harbor.Run();
         }
 
+
         // Wer erst nach dem Programmstart in die CSV geschrieben wurde, ist im Dictionary
         // nicht enthalten. ContainsKey verhindert dann eine KeyNotFoundException.
         private static bool IsAvailable(Dictionary<string, bool> available, string name)
         {
             return available.ContainsKey(name) && available[name];
         }
+
 
         // Liest ships.csv: Name,Type,Length,Beam,Draft,Val1[,Val2,...]
         private static List<Ship> LoadShips(string path)
@@ -277,6 +299,7 @@ namespace HarborSim
                 {
                     continue;
                 }
+
                 // try/catch (Python: try/except): eine kaputte Zeile soll nicht alles abbrechen
                 try
                 {
@@ -294,8 +317,10 @@ namespace HarborSim
                     PrintSkippedLine(path, i, e.Message);
                 }
             }
+
             return ships;
         }
+
 
         // Liest workers.csv: Name,SkillType,SkillLevel
         private static List<Worker> LoadWorkers(string path)
@@ -310,6 +335,7 @@ namespace HarborSim
                 {
                     continue;
                 }
+
                 try
                 {
                     CheckUniqueName(lines[i], names);
@@ -326,8 +352,10 @@ namespace HarborSim
                     PrintSkippedLine(path, i, e.Message);
                 }
             }
+
             return workers;
         }
+
 
         // Alle Zeilen auf einmal lesen (Python: open(path).read().splitlines()).
         // Fehlt die Datei oder ist sie nicht lesbar -> Meldung und leeres Array.
@@ -337,11 +365,13 @@ namespace HarborSim
             {
                 return File.ReadAllLines(path);
             }
+
             // Der speziellere Fall zuerst: catch-Blöcke werden von oben nach unten geprüft
             catch (FileNotFoundException)
             {
                 Console.WriteLine($"Fehler: {Path.GetFileName(path)} wurde nicht gefunden.");
             }
+
             // IOException deckt auch DirectoryNotFoundException und gesperrte Dateien ab
             catch (IOException e)
             {
@@ -351,8 +381,10 @@ namespace HarborSim
             {
                 Console.WriteLine($"Fehler: {Path.GetFileName(path)} konnte nicht gelesen werden ({e.Message})");
             }
+
             return new string[0];
         }
+
 
         // Beide Dateien beginnen mit einer Kopfzeile, deren erste Spalte "Name" heißt.
         // Fehlt sie, ist schon Zeile 1 ein Datensatz und darf nicht übersprungen werden.
@@ -362,13 +394,16 @@ namespace HarborSim
             {
                 return 0;
             }
+
             if (lines[0].Split(',')[0].Trim() == "Name")
             {
                 return 1;
             }
+
             Console.WriteLine($"Hinweis: {Path.GetFileName(path)} hat keine Kopfzeile, Zeile 1 wird als Daten gelesen.");
             return 0;
         }
+
 
         // Wirft, wenn der Name (erste Spalte) schon eingelesen wurde.
         // Geprüft wird vor dem Erzeugen des Objekts, damit kein doppeltes Objekt eine ID verbraucht.
@@ -381,11 +416,13 @@ namespace HarborSim
             }
         }
 
+
         // Zeilennummer wie im Editor: Index 0 ist Zeile 1
         private static void PrintSkippedLine(string path, int index, string reason)
         {
             Console.WriteLine($"Zeile {index + 1} in {Path.GetFileName(path)} übersprungen: {reason}");
         }
+
 
         // Macht aus einer CSV-Zeile das passende Schiffsobjekt.
         private static Ship ParseShip(string line)
@@ -416,6 +453,7 @@ namespace HarborSim
             }
         }
 
+
         // Macht aus einer CSV-Zeile einen Worker.
         private static Worker ParseWorker(string line)
         {
@@ -432,6 +470,7 @@ namespace HarborSim
             {
                 throw new FormatException($"unbekannter Skilltyp \"{typeText}\"");
             }
+
             // Text -> enum-Wert, z. B. "DockWorker" -> SkillType.DockWorker
             SkillType skillType = (SkillType)Enum.Parse(typeof(SkillType), typeText);
 
@@ -440,11 +479,13 @@ namespace HarborSim
             {
                 throw new FormatException($"unbekanntes Level {level} (erlaubt: 0, 1, 2)");
             }
+
             // Zahl -> enum-Wert, z. B. 2 -> SkillLevel.Expert
             SkillLevel skillLevel = (SkillLevel)level;
 
             return new Worker(name, skillType, skillLevel);
         }
+
 
         // Kommazahl mit Punkt als Dezimaltrennzeichen, egal welche Spracheinstellung (InvariantCulture).
         // TryParse wirft keine Exception, sondern liefert false (Python: try: float(text) except ValueError).
@@ -455,8 +496,10 @@ namespace HarborSim
             {
                 throw new FormatException($"{column} \"{text.Trim()}\" ist keine Zahl");
             }
+
             return value;
         }
+
 
         private static int ParseInt(string text, string column)
         {
@@ -465,6 +508,7 @@ namespace HarborSim
             {
                 throw new FormatException($"{column} \"{text.Trim()}\" ist keine ganze Zahl");
             }
+
             return value;
         }
     }

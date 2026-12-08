@@ -23,6 +23,7 @@ namespace HarborSim
 
         private StaffPool _staffPool;
 
+
         public Harbor(List<Ship> ships, List<Worker> workers, int dockCount, DateTime startTime)
         {
             if (dockCount < 1)
@@ -48,6 +49,7 @@ namespace HarborSim
             }
         }
 
+
         // Übersicht vor dem Start: Startzeit, Docks, Schiffe und Mitarbeiter.
         public void PrintOverview()
         {
@@ -61,10 +63,12 @@ namespace HarborSim
             {
                 Console.WriteLine("  " + ship.GetDescription());
             }
+
             Console.WriteLine("Mitarbeiter:");
             // GetDescription endet schon mit einem Zeilenumbruch -> Write statt WriteLine
             Console.Write(_staffPool.GetDescription());
         }
+
 
         // Simulationsschleife laut Flowchart "Discrete Event Simulation".
         // Die Zeit läuft nicht Minute für Minute, sondern springt von Endzeit zu Endzeit.
@@ -87,6 +91,7 @@ namespace HarborSim
                     {
                         Console.WriteLine("  " + task.GetDescription());
                     }
+
                     break;
                 }
 
@@ -96,6 +101,7 @@ namespace HarborSim
 
             PrintSummary();
         }
+
 
         // Prüft alle offenen Tasks der Reihe nach und startet jeden, der jetzt möglich ist.
         private void StartPossibleTasks()
@@ -122,6 +128,7 @@ namespace HarborSim
                 {
                     AddShipToDock(task.GetShip());
                 }
+
                 PrintTaskEvent("START", task);
                 if (task.GetTaskType() == TaskType.Docking)
                 {
@@ -131,6 +138,7 @@ namespace HarborSim
                 }
             }
         }
+
 
         // Alle Bedingungen für den Start eines Tasks. Bei true steht das Personal in "selected".
         // Guard Clauses: jede Bedingung, die nicht passt, beendet die Methode sofort.
@@ -145,10 +153,12 @@ namespace HarborSim
             {
                 return false;
             }
+
             if (task.GetTaskType() == TaskType.Docking && !HasFreeDock())
             {
                 return false;
             }
+
             if (task.GetTaskType() == TaskType.Undocking && HasPendingLoadingTask(ship))
             {
                 return false;
@@ -160,8 +170,10 @@ namespace HarborSim
             {
                 requirement = ship.GetLoadingStaff();
             }
+
             return _staffPool.TrySelect(requirement, out selected);
         }
+
 
         // Springt zur kleinsten Endzeit aller laufenden Tasks.
         private void MakeTimeJump()
@@ -174,8 +186,10 @@ namespace HarborSim
                     nextTime = task.GetEndTime();
                 }
             }
+
             _currentTime = nextTime;
         }
+
 
         // Schließt alle Tasks ab, deren Endzeit genau jetzt ist (Flowchart "Task-Lebenszyklus").
         private void CompleteFinishedTasks()
@@ -191,22 +205,26 @@ namespace HarborSim
                 }
 
                 PrintTaskEvent("ENDE", task);
+
                 // Beim Undocking gibt zuerst der Hafen das Dock frei
                 if (task.GetTaskType() == TaskType.Undocking)
                 {
                     RemoveShipFromDock(task.GetShip());
                 }
+
                 task.EndTask();
                 _runningTasks.RemoveAt(index);
                 _finishedTasks.Add(task);
             }
         }
 
+
         // Eine Zeile pro Start oder Ende, z. B. "06:30  START  Loading   | Baltic Venture | ..."
         private void PrintTaskEvent(string action, Task task)
         {
             Console.WriteLine($"{_currentTime:HH:mm}  {action,-5}  {task.GetDescription()}");
         }
+
 
         // Ergebnis nach dem Ende der Simulation.
         private void PrintSummary()
@@ -238,6 +256,7 @@ namespace HarborSim
             }
         }
 
+
         // Ist mindestens ein Dock frei (also null)?
         private bool HasFreeDock()
         {
@@ -248,8 +267,10 @@ namespace HarborSim
                     return true;
                 }
             }
+
             return false;
         }
+
 
         // Muss dieses Schiff noch beladen werden? Dann darf es nicht ablegen.
         private bool HasPendingLoadingTask(Ship ship)
@@ -261,8 +282,10 @@ namespace HarborSim
                     return true;
                 }
             }
+
             return false;
         }
+
 
         // Setzt das Schiff in das erste freie Dock.
         private void AddShipToDock(Ship ship)
@@ -275,8 +298,10 @@ namespace HarborSim
                     return;
                 }
             }
+
             throw new InvalidOperationException("Kein freies Dock vorhanden.");
         }
+
 
         // Gibt das Dock frei, an dem das Schiff liegt.
         private void RemoveShipFromDock(Ship ship)
@@ -290,6 +315,7 @@ namespace HarborSim
                     return;
                 }
             }
+
             throw new InvalidOperationException($"{ship.GetName()} liegt an keinem Dock.");
         }
     }

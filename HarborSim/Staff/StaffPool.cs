@@ -9,12 +9,14 @@ namespace HarborSim
     {
         private List<Worker> _workers;
 
+
         public StaffPool(List<Worker> workers)
         {
             // Eigene Kopie der Liste, damit das Sortieren die Liste des Aufrufers nicht verändert
             // (Python: list(workers))
             _workers = new List<Worker>(workers);
         }
+
 
         // Versucht, den gesamten Personalbedarf zu erfüllen (Flowchart "Personalauswahl").
         // "out" = zweiter Rückgabewert: der Aufrufer bekommt die Auswahl über diesen Parameter
@@ -50,6 +52,7 @@ namespace HarborSim
                             selected.Add(worker);
                             needed--;
                         }
+
                         if (needed == 0)
                         {
                             break;
@@ -64,8 +67,10 @@ namespace HarborSim
                     }
                 }
             }
+
             return true;
         }
+
 
         // Liste aller Mitarbeiter, eine Zeile pro Mitarbeiter.
         public string GetDescription()
@@ -75,6 +80,7 @@ namespace HarborSim
             {
                 description += "  " + worker.GetDescription() + Environment.NewLine;
             }
+
             return description;
         }
     }
