@@ -1,8 +1,8 @@
-diff --git a/HarborSim/Ships/Ship.cs b/HarborSim/Ships/Ship.cs
-index a2b7ebe..8cf9ea3 100644
---- a/HarborSim/Ships/Ship.cs
-+++ b/HarborSim/Ships/Ship.cs
-@@ -57,6 +57,12 @@ namespace HarborSim
+diff --git a/HarborSim/Ships/Ship/Ship.cs b/HarborSim/Ships/Ship/Ship.cs
+index 1e6f58c..f5e1fb7 100644
+--- a/HarborSim/Ships/Ship/Ship.cs
++++ b/HarborSim/Ships/Ship/Ship.cs
+@@ -60,6 +60,12 @@ namespace HarborSim
          }
  
  
@@ -15,44 +15,84 @@ index a2b7ebe..8cf9ea3 100644
          public bool GetIsDocked()
          {
              return _isDocked;
-diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 08c69dd..6c67d87 100644
---- a/HarborSim/Simulation/Harbor.cs
-+++ b/HarborSim/Simulation/Harbor.cs
-@@ -8,6 +8,10 @@ namespace HarborSim
-     // Verwaltet Docks, Personal, Schiffe, Tasklisten und die Simulationszeit.
-     public class Harbor
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Docks.cs b/HarborSim/Simulation/Harbor/Harbor.Docks.cs
+index bfe77a1..4cfabb5 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Docks.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Docks.cs
+@@ -7,12 +7,26 @@ namespace HarborSim
+     // Felder und Konstruktor stehen in Harbor.cs im selben Ordner.
+     public partial class Harbor
      {
-+        // Wassertiefe: Dock 1 ist 6 m tief, jedes weitere Dock 2,5 m tiefer
-+        private const double FirstDockDepth = 6.0;
-+        private const double DockDepthStep = 2.5;
+-        // Ist mindestens ein Dock frei (also null)?
+-        private bool HasFreeDock()
++        // Ist ein Dock frei, das tief genug für dieses Schiff ist?
++        private bool HasFreeDock(Ship ship)
+         {
+-            foreach (Ship dockedShip in _dockedShips)
++            return FindFreeDock(ship) >= 0;
++        }
 +
-         private DateTime _currentTime;
-         // Startzeit merken, um am Ende die Gesamtdauer auszurechnen
-         private DateTime _startTime;
-@@ -15,6 +19,8 @@ namespace HarborSim
-         // Docks als Array: ein Platz pro Dock, null = Dock frei, sonst das angedockte Schiff.
-         // Array statt Liste, weil die Anzahl der Docks fix ist (Python: [None] * dock_count)
-         private Ship[] _dockedShips;
-+        // Wassertiefe pro Dock, gleicher Index wie _dockedShips
-+        private double[] _dockDepths;
++
++        // Passt das Schiff in dieses Dock? Das Wasser muss tiefer sein als der Tiefgang.
++        private bool FitsDock(Ship ship, int index)
++        {
++            return ship.GetDraft() < _dockDepths[index];
++        }
++
++
++        // Passt das Schiff in irgendein Dock (egal ob frei)?
++        private bool FitsAnyDock(Ship ship)
++        {
++            for (int i = 0; i < _dockDepths.Length; i++)
+             {
+-                if (dockedShip == null)
++                if (FitsDock(ship, i))
+                 {
+                     return true;
+                 }
+@@ -22,19 +36,31 @@ namespace HarborSim
+         }
  
-         private List<Task> _pendingTasks;   // offen, noch nicht gestartet
-         private List<Task> _runningTasks;   // laufen gerade
-@@ -33,6 +39,12 @@ namespace HarborSim
  
-             _ships = ships;
-             _dockedShips = new Ship[dockCount];
-+            _dockDepths = new double[dockCount];
-+            for (int i = 0; i < dockCount; i++)
+-        // Setzt das Schiff in das erste freie Dock.
+-        private void AddShipToDock(Ship ship)
++        // Index des ersten freien Docks, das tief genug ist, sonst -1.
++        private int FindFreeDock(Ship ship)
+         {
+             for (int i = 0; i < _dockedShips.Length; i++)
+             {
+-                if (_dockedShips[i] == null)
++                if (_dockedShips[i] == null && FitsDock(ship, i))
+                 {
+-                    _dockedShips[i] = ship;
+-                    return;
++                    return i;
+                 }
+             }
+ 
+-            throw new InvalidOperationException("Kein freies Dock vorhanden.");
++            return -1;
++        }
++
++
++        // Setzt das Schiff in das erste freie Dock, das tief genug ist.
++        private void AddShipToDock(Ship ship)
++        {
++            int index = FindFreeDock(ship);
++            if (index < 0)
 +            {
-+                _dockDepths[i] = FirstDockDepth + i * DockDepthStep;
++                throw new InvalidOperationException($"Kein passendes freies Dock für {ship.GetName()}.");
 +            }
 +
-             _staffPool = new StaffPool(workers);
-             _currentTime = startTime;
-             _startTime = startTime;
-@@ -57,13 +69,33 @@ namespace HarborSim
++            _dockedShips[index] = ship;
+         }
+ 
+ 
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Output.cs b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+index 53abc47..cd25d54 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Output.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+@@ -14,13 +14,33 @@ namespace HarborSim
              Console.WriteLine("=== Übersicht ===");
              // dddd = Wochentag ausgeschrieben, z. B. "Montag"
              Console.WriteLine($"Start: {_startTime:dddd, dd.MM.yyyy HH:mm}");
@@ -87,7 +127,11 @@ index 08c69dd..6c67d87 100644
              Console.WriteLine("Mitarbeiter:");
              // GetDescription endet schon mit einem Zeilenumbruch -> Write statt WriteLine
              Console.Write(_staffPool.GetDescription());
-@@ -154,7 +186,7 @@ namespace HarborSim
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Start.cs b/HarborSim/Simulation/Harbor/Harbor.Start.cs
+index f2ddac5..891abef 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Start.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Start.cs
+@@ -59,7 +59,7 @@ namespace HarborSim
                  return false;
              }
  
@@ -96,81 +140,40 @@ index 08c69dd..6c67d87 100644
              {
                  return false;
              }
-@@ -257,12 +289,26 @@ namespace HarborSim
-         }
- 
- 
--        // Ist mindestens ein Dock frei (also null)?
--        private bool HasFreeDock()
-+        // Ist ein Dock frei, das tief genug für dieses Schiff ist?
-+        private bool HasFreeDock(Ship ship)
-         {
--            foreach (Ship dockedShip in _dockedShips)
-+            return FindFreeDock(ship) >= 0;
-+        }
+diff --git a/HarborSim/Simulation/Harbor/Harbor.cs b/HarborSim/Simulation/Harbor/Harbor.cs
+index 0d64619..afd65eb 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.cs
+@@ -11,6 +11,10 @@ namespace HarborSim
+     // Hier stehen die Felder, der Konstruktor und die Simulationsschleife Run.
+     public partial class Harbor
+     {
++        // Wassertiefe: Dock 1 ist 6 m tief, jedes weitere Dock 2,5 m tiefer
++        private const double FirstDockDepth = 6.0;
++        private const double DockDepthStep = 2.5;
 +
-+
-+        // Passt das Schiff in dieses Dock? Das Wasser muss tiefer sein als der Tiefgang.
-+        private bool FitsDock(Ship ship, int index)
-+        {
-+            return ship.GetDraft() < _dockDepths[index];
-+        }
-+
-+
-+        // Passt das Schiff in irgendein Dock (egal ob frei)?
-+        private bool FitsAnyDock(Ship ship)
-+        {
-+            for (int i = 0; i < _dockDepths.Length; i++)
-             {
--                if (dockedShip == null)
-+                if (FitsDock(ship, i))
-                 {
-                     return true;
-                 }
-@@ -272,6 +318,21 @@ namespace HarborSim
-         }
+         private DateTime _currentTime;
+         // Startzeit merken, um am Ende die Gesamtdauer auszurechnen
+         private DateTime _startTime;
+@@ -18,6 +22,8 @@ namespace HarborSim
+         // Docks als Array: ein Platz pro Dock, null = Dock frei, sonst das angedockte Schiff.
+         // Array statt Liste, weil die Anzahl der Docks fix ist (Python: [None] * dock_count)
+         private Ship[] _dockedShips;
++        // Wassertiefe pro Dock, gleicher Index wie _dockedShips
++        private double[] _dockDepths;
  
+         private List<Task> _pendingTasks;   // offen, noch nicht gestartet
+         private List<Task> _runningTasks;   // laufen gerade
+@@ -36,6 +42,12 @@ namespace HarborSim
  
-+        // Index des ersten freien Docks, das tief genug ist, sonst -1.
-+        private int FindFreeDock(Ship ship)
-+        {
-+            for (int i = 0; i < _dockedShips.Length; i++)
+             _ships = ships;
+             _dockedShips = new Ship[dockCount];
++            _dockDepths = new double[dockCount];
++            for (int i = 0; i < dockCount; i++)
 +            {
-+                if (_dockedShips[i] == null && FitsDock(ship, i))
-+                {
-+                    return i;
-+                }
++                _dockDepths[i] = FirstDockDepth + i * DockDepthStep;
 +            }
 +
-+            return -1;
-+        }
-+
-+
-         // Muss dieses Schiff noch beladen werden? Dann darf es nicht ablegen.
-         private bool HasPendingLoadingTask(Ship ship)
-         {
-@@ -287,19 +348,16 @@ namespace HarborSim
-         }
- 
- 
--        // Setzt das Schiff in das erste freie Dock.
-+        // Setzt das Schiff in das erste freie Dock, das tief genug ist.
-         private void AddShipToDock(Ship ship)
-         {
--            for (int i = 0; i < _dockedShips.Length; i++)
-+            int index = FindFreeDock(ship);
-+            if (index < 0)
-             {
--                if (_dockedShips[i] == null)
--                {
--                    _dockedShips[i] = ship;
--                    return;
--                }
-+                throw new InvalidOperationException($"Kein passendes freies Dock für {ship.GetName()}.");
-             }
- 
--            throw new InvalidOperationException("Kein freies Dock vorhanden.");
-+            _dockedShips[index] = ship;
-         }
- 
- 
+             _staffPool = new StaffPool(workers);
+             _currentTime = startTime;
+             _startTime = startTime;

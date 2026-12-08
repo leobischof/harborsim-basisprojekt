@@ -60,7 +60,7 @@ obwohl Dock 2 schon vorher frei ist.
 
 ## Hinweise
 
-- Alles passiert in `Harbor.cs` (Ordner `Simulation/`). Die Docks sind dort schon ein Array:
+- Alles passiert in der Klasse `Harbor` (Ordner `Simulation/Harbor/`). Die Docks sind dort schon ein Array:
   `_dockedShips` (`null` = frei). Ein zweites Array mit demselben Index passt gut dazu.
 - Betroffen sind `HasFreeDock`, `AddShipToDock` und `PrintOverview`. Eine Methode, die den Index
   des passenden freien Docks liefert (oder `-1`), erspart doppelten Code.

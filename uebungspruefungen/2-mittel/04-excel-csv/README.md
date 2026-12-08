@@ -44,7 +44,7 @@ Daten im normalen Format. Genau das verlangt Anforderung 3.
 
 ## Hinweise
 
-- Alle Zeilen einer Datei liest eine einzige Methode in `Program/Program.Csv.cs`. Danach geht jede Zeile
+- Alle Zeilen einer Datei liest eine einzige Methode in `Program/Program.CsvFile.cs`. Danach geht jede Zeile
   durch `FirstDataLine`, `CheckUniqueName` und `ParseShip`/`ParseWorker`.
 - Es gibt zwei Wege: das Trennzeichen überall durchreichen, oder die Zeilen gleich nach dem
   Einlesen ins normale Format umbauen. Der zweite Weg ist deutlich kürzer.

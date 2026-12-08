@@ -1,7 +1,7 @@
 # Lösung zu Aufgabe 9 – Passagierschiffe haben Vorrang
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
-`Ships/Ship.cs`, `Ships/PassengerShip.cs`, `Simulation/Harbor.cs` und die neue Datei
+`Ships/Ship/Ship.cs`, `Ships/PassengerShip.cs`, `Simulation/Harbor/Harbor.cs` und die neue Datei
 `Ships/DockingOrderComparer.cs`.
 
 ## Idee

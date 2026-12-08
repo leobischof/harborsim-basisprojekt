@@ -1,7 +1,7 @@
 # Lösung zu Aufgabe 10 – Schichtende nach 8 Stunden
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
-`Staff/Worker.cs`, `Staff/StaffPool.cs`, `Simulation/Task.cs` und `Simulation/Harbor.cs`.
+`Staff/Worker.cs`, `Staff/StaffPool.cs`, `Simulation/Task.cs` sowie `Harbor.Start.cs` und `Harbor.Output.cs` im Ordner `Simulation/Harbor/`.
 
 ## Idee
 

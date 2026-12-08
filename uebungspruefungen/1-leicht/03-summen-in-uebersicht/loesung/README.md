@@ -1,7 +1,7 @@
 # Lösung zu Aufgabe 3 – Container und Passagiere gesamt in der Übersicht
 
 Die Änderungen stehen als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind drei
-Dateien: `CargoShip.cs`, `PassengerShip.cs` und `Harbor.cs`.
+Dateien: `CargoShip.cs`, `PassengerShip.cs` und `Harbor/Harbor.Output.cs`.
 
 ## Idee
 

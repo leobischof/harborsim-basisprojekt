@@ -1,8 +1,8 @@
-diff --git a/HarborSim/Ships/Ship.cs b/HarborSim/Ships/Ship.cs
-index a2b7ebe..a611eee 100644
---- a/HarborSim/Ships/Ship.cs
-+++ b/HarborSim/Ships/Ship.cs
-@@ -78,6 +78,16 @@ namespace HarborSim
+diff --git a/HarborSim/Ships/Ship/Ship.Staff.cs b/HarborSim/Ships/Ship/Ship.Staff.cs
+index 065094c..18b8ecc 100644
+--- a/HarborSim/Ships/Ship/Ship.Staff.cs
++++ b/HarborSim/Ships/Ship/Ship.Staff.cs
+@@ -22,6 +22,16 @@ namespace HarborSim
          }
  
  
@@ -19,7 +19,11 @@ index a2b7ebe..a611eee 100644
          // Hilfsmethode für alle Regeln der Form "je X einer, ab Y einer qualifiziert,
          // ab Z einer Experte": einer bekommt leaderLevel, alle anderen Beginner.
          // static = braucht kein Objekt, arbeitet nur mit den Parametern.
-@@ -149,7 +159,7 @@ namespace HarborSim
+diff --git a/HarborSim/Ships/Ship/Ship.State.cs b/HarborSim/Ships/Ship/Ship.State.cs
+index d1b55df..b622931 100644
+--- a/HarborSim/Ships/Ship/Ship.State.cs
++++ b/HarborSim/Ships/Ship/Ship.State.cs
+@@ -20,7 +20,7 @@ namespace HarborSim
                  return !_isDocked;
              }
  
@@ -28,7 +32,24 @@ index a2b7ebe..a611eee 100644
              return _isDocked;
          }
  
-@@ -210,6 +220,8 @@ namespace HarborSim
+@@ -69,5 +69,12 @@ namespace HarborSim
+         {
+             _isBusy = false;
+         }
++
++
++        // Ende des Bunkerns: gleiche Meldung für alle Schiffstypen
++        public void Bunker()
++        {
++            Console.WriteLine($"       -> {_name}: Treibstoff gebunkert");
++        }
+     }
+ }
+diff --git a/HarborSim/Ships/Ship/Ship.cs b/HarborSim/Ships/Ship/Ship.cs
+index 1e6f58c..03742bc 100644
+--- a/HarborSim/Ships/Ship/Ship.cs
++++ b/HarborSim/Ships/Ship/Ship.cs
+@@ -76,6 +76,8 @@ namespace HarborSim
                      return TimeSpan.FromMinutes(30);
                  case TaskType.Loading:
                      return TimeSpan.FromMinutes(60);
@@ -37,39 +58,11 @@ index a2b7ebe..a611eee 100644
                  case TaskType.Undocking:
                      return TimeSpan.FromMinutes(20);
                  default:
-@@ -224,6 +236,13 @@ namespace HarborSim
-         }
- 
- 
-+        // Ende des Bunkerns: gleiche Meldung für alle Schiffstypen
-+        public void Bunker()
-+        {
-+            Console.WriteLine($"       -> {_name}: Treibstoff gebunkert");
-+        }
-+
-+
-         // abstract = keine Umsetzung hier, jede abgeleitete Klasse MUSS Load schreiben
-         public abstract void Load();
-     }
-diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 08c69dd..ae4612d 100644
---- a/HarborSim/Simulation/Harbor.cs
-+++ b/HarborSim/Simulation/Harbor.cs
-@@ -40,11 +40,12 @@ namespace HarborSim
-             _runningTasks = new List<Task>();
-             _finishedTasks = new List<Task>();
- 
--            // Für jedes Schiff drei Tasks in fester Reihenfolge
-+            // Für jedes Schiff vier Tasks in fester Reihenfolge
-             foreach (Ship ship in _ships)
-             {
-                 _pendingTasks.Add(new Task(TaskType.Docking, ship));
-                 _pendingTasks.Add(new Task(TaskType.Loading, ship));
-+                _pendingTasks.Add(new Task(TaskType.Bunkering, ship));
-                 _pendingTasks.Add(new Task(TaskType.Undocking, ship));
-             }
-         }
-@@ -159,17 +160,30 @@ namespace HarborSim
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Start.cs b/HarborSim/Simulation/Harbor/Harbor.Start.cs
+index f2ddac5..8027223 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Start.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Start.cs
+@@ -64,28 +64,41 @@ namespace HarborSim
                  return false;
              }
  
@@ -102,8 +95,6 @@ index 08c69dd..ae4612d 100644
  
              return _staffPool.TrySelect(requirement, out selected);
          }
-@@ -272,12 +286,12 @@ namespace HarborSim
-         }
  
  
 -        // Muss dieses Schiff noch beladen werden? Dann darf es nicht ablegen.
@@ -118,6 +109,24 @@ index 08c69dd..ae4612d 100644
                  {
                      return true;
                  }
+diff --git a/HarborSim/Simulation/Harbor/Harbor.cs b/HarborSim/Simulation/Harbor/Harbor.cs
+index 0d64619..9f865b8 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.cs
+@@ -43,11 +43,12 @@ namespace HarborSim
+             _runningTasks = new List<Task>();
+             _finishedTasks = new List<Task>();
+ 
+-            // Für jedes Schiff drei Tasks in fester Reihenfolge
++            // Für jedes Schiff vier Tasks in fester Reihenfolge
+             foreach (Ship ship in _ships)
+             {
+                 _pendingTasks.Add(new Task(TaskType.Docking, ship));
+                 _pendingTasks.Add(new Task(TaskType.Loading, ship));
++                _pendingTasks.Add(new Task(TaskType.Bunkering, ship));
+                 _pendingTasks.Add(new Task(TaskType.Undocking, ship));
+             }
+         }
 diff --git a/HarborSim/Simulation/Task.cs b/HarborSim/Simulation/Task.cs
 index 2beaf79..2ec3fba 100644
 --- a/HarborSim/Simulation/Task.cs

@@ -34,11 +34,11 @@ index ef26401..4a1732b 100644
          // Basisbedarf an Hafenarbeitern + Passagierkoordinatoren:
          // je angefangene 750 Passagiere einer, über 1000 einer qualifiziert, über 2500 einer Experte.
          public override SkillMatrix GetLoadingStaff()
-diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 08c69dd..b740868 100644
---- a/HarborSim/Simulation/Harbor.cs
-+++ b/HarborSim/Simulation/Harbor.cs
-@@ -64,6 +64,23 @@ namespace HarborSim
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Output.cs b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+index 53abc47..656274a 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Output.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+@@ -21,6 +21,23 @@ namespace HarborSim
                  Console.WriteLine("  " + ship.GetDescription());
              }
  

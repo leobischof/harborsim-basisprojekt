@@ -1,35 +1,18 @@
-diff --git a/HarborSim/Program/Program.cs b/HarborSim/Program/Program.cs
-index 0f079fd..bc191a0 100644
---- a/HarborSim/Program/Program.cs
-+++ b/HarborSim/Program/Program.cs
-@@ -66,10 +66,11 @@ namespace HarborSim
-                 Console.WriteLine("=== Hauptmenü ===");
-                 Console.WriteLine("1  Verfügbarkeit ändern");
-                 Console.WriteLine("2  Simulation starten");
-+                Console.WriteLine("3  Schiffe nach Name");
-                 Console.WriteLine("0  Beenden");
+diff --git a/HarborSim/Program/Program.Menu.cs b/HarborSim/Program/Program.Menu.cs
+index 7abca1d..443f42c 100644
+--- a/HarborSim/Program/Program.Menu.cs
++++ b/HarborSim/Program/Program.Menu.cs
+@@ -1,5 +1,6 @@
+ // HarborSim – Program.Menu.cs – Leo Bischof (12320283)
+ using System;
++using System.Collections.Generic;
  
--                // ReadNumber liefert nur 0, 1, 2 oder EndOfInput -> kein default nötig
--                switch (ReadNumber("Auswahl: ", 0, 2))
-+                // ReadNumber liefert nur 0 bis 3 oder EndOfInput -> kein default nötig
-+                switch (ReadNumber("Auswahl: ", 0, 3))
-                 {
-                     case 1:
-                         ChangeAvailability();
-@@ -77,6 +78,9 @@ namespace HarborSim
-                     case 2:
-                         RunSimulation();
-                         break;
-+                    case 3:
-+                        PrintShipsByName();
-+                        break;
-                     case 0:
-                     case EndOfInput:
-                         running = false;
-@@ -89,6 +93,22 @@ namespace HarborSim
-         }
- 
- 
+ namespace HarborSim
+ {
+@@ -7,6 +8,22 @@ namespace HarborSim
+     // Felder und Main stehen in Program.cs im selben Ordner.
+     internal partial class Program
+     {
 +        // Alle eingelesenen Schiffe alphabetisch nach Name.
 +        // Sortiert wird eine Kopie, damit _menuShips in der CSV-Reihenfolge bleibt.
 +        private static void PrintShipsByName()
@@ -46,9 +29,37 @@ index 0f079fd..bc191a0 100644
 +        }
 +
 +
-         // Startzeit: Datum aus dem Argument (yyyy-MM-dd) oder folgender Werktag, jeweils 06:00.
-         // Das Argument macht die Tests reproduzierbar.
-         private static DateTime GetStartTime(string[] args)
+         // Fragt so lange nach, bis eine ganze Zahl von min bis max eingegeben wird.
+         // Keine Eingabe mehr (null) -> EndOfInput, damit das Programm sauber endet.
+         private static int ReadNumber(string prompt, int min, int max)
+diff --git a/HarborSim/Program/Program.cs b/HarborSim/Program/Program.cs
+index 959b79c..ec0c6c5 100644
+--- a/HarborSim/Program/Program.cs
++++ b/HarborSim/Program/Program.cs
+@@ -67,10 +67,11 @@ namespace HarborSim
+                 Console.WriteLine("=== Hauptmenü ===");
+                 Console.WriteLine("1  Verfügbarkeit ändern");
+                 Console.WriteLine("2  Simulation starten");
++                Console.WriteLine("3  Schiffe nach Name");
+                 Console.WriteLine("0  Beenden");
+ 
+-                // ReadNumber liefert nur 0, 1, 2 oder EndOfInput -> kein default nötig
+-                switch (ReadNumber("Auswahl: ", 0, 2))
++                // ReadNumber liefert nur 0 bis 3 oder EndOfInput -> kein default nötig
++                switch (ReadNumber("Auswahl: ", 0, 3))
+                 {
+                     case 1:
+                         ChangeAvailability();
+@@ -78,6 +79,9 @@ namespace HarborSim
+                     case 2:
+                         RunSimulation();
+                         break;
++                    case 3:
++                        PrintShipsByName();
++                        break;
+                     case 0:
+                     case EndOfInput:
+                         running = false;
 diff --git a/HarborSim/Ships/ShipNameComparer.cs b/HarborSim/Ships/ShipNameComparer.cs
 new file mode 100644
 index 0000000..5148b28
