@@ -1,8 +1,8 @@
 # Lösung zu Aufgabe 6 – Fehlerprotokoll in eine Datei
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen ist nur
-`Program.cs`: zwei neue Felder, `PrintSkippedLine` merkt sich jede Meldung, und `Main` schreibt
-die Datei.
+die Klasse `Program`: zwei neue Felder in `Program/Program.cs`, `PrintSkippedLine` in
+`Program/Program.Csv.cs` merkt sich jede Meldung, und `Main` schreibt die Datei.
 
 ## Idee
 

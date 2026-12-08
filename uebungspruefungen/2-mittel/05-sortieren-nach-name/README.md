@@ -44,7 +44,7 @@ Auswahl: 3
 
 ## Hinweise
 
-- Das Hauptmenü steht in `Program.cs` (`Main`); die eingelesenen Schiffe liegen in `_menuShips`.
+- Das Hauptmenü steht in `Program/Program.cs` (`Main`); die eingelesenen Schiffe liegen in `_menuShips`.
 - Einen ähnlichen Vergleich gibt es schon: `Worker.CompareTo` in `Staff/Worker.cs`. Ein `IComparer<Ship>`
   funktioniert genauso, steht aber in einer eigenen Klasse mit `public int Compare(Ship x, Ship y)`.
 - `list.Sort(...)` sortiert die Liste selbst um (Python: `list.sort()`, nicht `sorted()`).

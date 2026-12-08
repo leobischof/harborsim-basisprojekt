@@ -1,7 +1,7 @@
 # Lösung zu Aufgabe 5 – Schiffe nach Name sortieren
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
-`Program.cs` (Menü und neue Methode `PrintShipsByName`) und die neue Datei
+`Program/Program.cs` (Menü und neue Methode `PrintShipsByName`) und die neue Datei
 `Ships/ShipNameComparer.cs`.
 
 ## Idee

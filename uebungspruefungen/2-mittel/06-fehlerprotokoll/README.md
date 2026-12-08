@@ -52,7 +52,7 @@ Jedes Szenario hat einen Ordner `erwartete-dateien/` mit der Soll-Datei `fehler.
 
 ## Hinweise
 
-- Alle Meldungen über übersprungene Zeilen laufen durch eine einzige Methode in `Program.cs`.
+- Alle Meldungen über übersprungene Zeilen laufen durch eine einzige Methode in `Program/Program.Csv.cs`.
 - Den Pfad neben der `.exe` liefert `AppContext.BaseDirectory`. So sind auch `ShipsPath` und
   `WorkersPath` gebaut.
 - `File.WriteAllLines(pfad, liste)` schreibt eine `List<string>` Zeile für Zeile in eine Datei

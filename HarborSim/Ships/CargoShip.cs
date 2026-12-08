@@ -10,6 +10,7 @@ namespace HarborSim
         // Anzahl der Container, kommt aus Val1 in ships.csv
         private int _containerNumber;
 
+
         // ": base(...)" ruft zuerst den Konstruktor von Ship auf (Python: super().__init__(...))
         public CargoShip(string name, double length, double beam, double draft, int containerNumber)
             : base(name, length, beam, draft)
@@ -18,8 +19,10 @@ namespace HarborSim
             {
                 throw new ArgumentException($"{name}: Die Anzahl der Container darf nicht negativ sein.");
             }
+
             _containerNumber = containerNumber;
         }
+
 
         // Basisbedarf an Hafenarbeitern + Kranführer:
         // je angefangene 400 Container einer, über 500 einer qualifiziert, über 1000 einer Experte.
@@ -44,6 +47,7 @@ namespace HarborSim
             return staff;
         }
 
+
         // Ladezeit: 30 Minuten + Container / 10, auf ganze Minuten aufgerundet.
         // Docking und Undocking übernimmt die Basisklasse.
         public override TimeSpan GetDuration(TaskType taskType)
@@ -52,13 +56,16 @@ namespace HarborSim
             {
                 return TimeSpan.FromMinutes(Math.Ceiling(30 + _containerNumber / 10.0));
             }
+
             return base.GetDuration(taskType);
         }
+
 
         public override string GetDescription()
         {
             return $"{base.GetDescription()}, Frachtschiff mit {_containerNumber} Containern";
         }
+
 
         // Beladen wird nur durch eine Konsolenausgabe dargestellt.
         public override void Load()
@@ -67,6 +74,7 @@ namespace HarborSim
             {
                 throw new InvalidOperationException($"{GetName()} ist nicht angedockt und kann nicht beladen werden.");
             }
+
             Console.WriteLine($"       -> {GetName()}: {_containerNumber} Container verladen");
         }
     }

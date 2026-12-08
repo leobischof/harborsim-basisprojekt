@@ -1,10 +1,10 @@
 diff --git a/HarborSim/Ships/CargoShip.cs b/HarborSim/Ships/CargoShip.cs
-index 6730f5e..602bd07 100644
+index 0df9d7b..c657785 100644
 --- a/HarborSim/Ships/CargoShip.cs
 +++ b/HarborSim/Ships/CargoShip.cs
-@@ -21,6 +21,12 @@ namespace HarborSim
-             _containerNumber = containerNumber;
+@@ -24,6 +24,13 @@ namespace HarborSim
          }
+ 
  
 +        // Nur lesen, damit Harbor die Container zusammenzählen kann
 +        public int GetContainerNumber()
@@ -12,16 +12,17 @@ index 6730f5e..602bd07 100644
 +            return _containerNumber;
 +        }
 +
++
          // Basisbedarf an Hafenarbeitern + Kranführer:
          // je angefangene 400 Container einer, über 500 einer qualifiziert, über 1000 einer Experte.
          public override SkillMatrix GetLoadingStaff()
 diff --git a/HarborSim/Ships/PassengerShip.cs b/HarborSim/Ships/PassengerShip.cs
-index 8e2042d..11e2959 100644
+index ef26401..4a1732b 100644
 --- a/HarborSim/Ships/PassengerShip.cs
 +++ b/HarborSim/Ships/PassengerShip.cs
-@@ -20,6 +20,12 @@ namespace HarborSim
-             _passengerNumber = passengerNumber;
+@@ -23,6 +23,13 @@ namespace HarborSim
          }
+ 
  
 +        // Nur lesen, damit Harbor die Passagiere zusammenzählen kann
 +        public int GetPassengerNumber()
@@ -29,18 +30,18 @@ index 8e2042d..11e2959 100644
 +            return _passengerNumber;
 +        }
 +
++
          // Basisbedarf an Hafenarbeitern + Passagierkoordinatoren:
          // je angefangene 750 Passagiere einer, über 1000 einer qualifiziert, über 2500 einer Experte.
          public override SkillMatrix GetLoadingStaff()
 diff --git a/HarborSim/Simulation/Harbor.cs b/HarborSim/Simulation/Harbor.cs
-index 45e6ded..9b03855 100644
+index 08c69dd..b740868 100644
 --- a/HarborSim/Simulation/Harbor.cs
 +++ b/HarborSim/Simulation/Harbor.cs
-@@ -61,6 +61,23 @@ namespace HarborSim
-             {
+@@ -64,6 +64,23 @@ namespace HarborSim
                  Console.WriteLine("  " + ship.GetDescription());
              }
-+
+ 
 +            // Summen: "is" prüft den echten Typ (Python: isinstance), der Cast macht die Get-Methode von CargoShip bzw. PassengerShip erreichbar
 +            int containers = 0;
 +            int passengers = 0;
@@ -55,6 +56,7 @@ index 45e6ded..9b03855 100644
 +                    passengers += ((PassengerShip)ship).GetPassengerNumber();
 +                }
 +            }
++
 +            Console.WriteLine($"Container gesamt: {containers}");
 +            Console.WriteLine($"Passagiere gesamt: {passengers}");
              Console.WriteLine("Mitarbeiter:");

@@ -16,11 +16,13 @@ ROW = re.compile(r"\]\(([^)#]+)#L(\d+)\)\s*\|\s*`([^`]+)`\s*\|\s*([0-9a-f]{7})\s
 
 
 def first_commit(path, snippet):
-    """Ältester Commit, der den Ausschnitt in diese Datei gebracht hat."""
-    result = subprocess.run(["git", "log", "--format=%h", "--abbrev=7", "--reverse", "-S", snippet, "--", path],
+    """Ältester Commit, der den Ausschnitt in diese Datei gebracht hat.
+    --follow verfolgt die Datei über Umbenennungen zurück, funktioniert aber nicht zusammen
+    mit --reverse: deshalb neueste zuerst, der letzte Treffer ist der älteste."""
+    result = subprocess.run(["git", "log", "--follow", "--format=%h", "--abbrev=7", "-S", snippet, "--", path],
                             cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     lines = result.stdout.split()
-    return lines[0] if lines else None
+    return lines[-1] if lines else None
 
 
 def nearest_code_line(lines, snippet, old_number):
@@ -36,7 +38,9 @@ def main():
     check_commits = "--commits" in sys.argv
     fix = "--fix" in sys.argv
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    fixed_readme = readme
+    # Korrekturen als (Start, Ende, neuer Link) sammeln und am Schluss von hinten einsetzen:
+    # Ersetzen per Text könnte einen Link treffen, der schon die neue Nummer hat
+    corrections = []
     errors = 0
     count = 0
     for match in ROW.finditer(readme):
@@ -58,13 +62,17 @@ def main():
                 continue
             name = Path(path).name
             old_link = f"[{name}:{line_number}]({path}#L{line_number})"
-            fixed_readme = fixed_readme.replace(old_link, f"[{name}:{new_number}]({path}#L{new_number})", 1)
+            start = readme.rindex(old_link, 0, match.end())
+            corrections.append((start, start + len(old_link), f"[{name}:{new_number}]({path}#L{new_number})"))
             print(f"KORR    {path}:{line_number} -> {new_number} `{snippet}`")
         if check_commits:
             found = first_commit(path, snippet)
             if found != commit:
                 print(f"COMMIT  {path}:{line_number} `{snippet}`: angegeben {commit}, tatsächlich {found}")
                 errors += 1
+    fixed_readme = readme
+    for start, end, link in reversed(corrections):
+        fixed_readme = fixed_readme[:start] + link + fixed_readme[end:]
     if fixed_readme != readme:
         (ROOT / "README.md").write_text(fixed_readme, encoding="utf-8", newline="\n")
     print(f"{count - errors} von {count} Einträgen OK")

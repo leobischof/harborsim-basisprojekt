@@ -10,6 +10,7 @@ namespace HarborSim
         // Anzahl der Passagiere, kommt aus Val1 in ships.csv
         private int _passengerNumber;
 
+
         public PassengerShip(string name, double length, double beam, double draft, int passengerNumber)
             : base(name, length, beam, draft)
         {
@@ -17,8 +18,10 @@ namespace HarborSim
             {
                 throw new ArgumentException($"{name}: Die Anzahl der Passagiere darf nicht negativ sein.");
             }
+
             _passengerNumber = passengerNumber;
         }
+
 
         // Basisbedarf an Hafenarbeitern + Passagierkoordinatoren:
         // je angefangene 750 Passagiere einer, über 1000 einer qualifiziert, über 2500 einer Experte.
@@ -41,6 +44,7 @@ namespace HarborSim
             return staff;
         }
 
+
         // Ladezeit: 15 Minuten + Passagiere / 50, auf ganze Minuten aufgerundet.
         public override TimeSpan GetDuration(TaskType taskType)
         {
@@ -48,13 +52,16 @@ namespace HarborSim
             {
                 return TimeSpan.FromMinutes(Math.Ceiling(15 + _passengerNumber / 50.0));
             }
+
             return base.GetDuration(taskType);
         }
+
 
         public override string GetDescription()
         {
             return $"{base.GetDescription()}, Passagierschiff mit {_passengerNumber} Passagieren";
         }
+
 
         public override void Load()
         {
@@ -62,6 +69,7 @@ namespace HarborSim
             {
                 throw new InvalidOperationException($"{GetName()} ist nicht angedockt und kann nicht beladen werden.");
             }
+
             Console.WriteLine($"       -> {GetName()}: {_passengerNumber} Passagiere an Bord");
         }
     }

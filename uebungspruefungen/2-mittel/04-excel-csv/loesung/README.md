@@ -1,7 +1,7 @@
 # Lösung zu Aufgabe 4 – CSV aus dem österreichischen Excel
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen ist nur
-`Program.cs`: eine neue Methode `ConvertExcelLines` und ihr Aufruf in `ReadLines`.
+`Program/Program.Csv.cs`: eine neue Methode `ConvertExcelLines` und ihr Aufruf in `ReadLines`.
 
 ## Idee
 

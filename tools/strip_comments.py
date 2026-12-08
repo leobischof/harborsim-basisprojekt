@@ -62,12 +62,13 @@ def strip_file(text):
         if after == "" and before.strip() != "":
             continue
         lines.append(after)
-    # Keine doppelten Leerzeilen und keine Leerzeile direkt nach "{" oder vor "}"
+    # Höchstens zwei Leerzeilen hintereinander (sie trennen die Abschnitte einer Klasse),
+    # keine Leerzeile direkt nach "{" oder vor "}"
     result = []
     for line in lines:
-        if line == "" and (not result or result[-1] == "" or result[-1].strip() == "{"):
+        if line == "" and (not result or result[-1].strip() == "{" or result[-2:] == ["", ""]):
             continue
-        if line.strip() == "}" and result and result[-1] == "":
+        while line.strip() == "}" and result and result[-1] == "":
             result.pop()
         result.append(line)
     return "\n".join(result).rstrip("\n") + "\n"

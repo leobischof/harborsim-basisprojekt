@@ -19,6 +19,7 @@ namespace HarborSim
         private SkillLevel _skillLevel;
         private bool _isBusy;
 
+
         // Konstruktor (Python: __init__)
         public Worker(string name, SkillType skillType, SkillLevel skillLevel)
         {
@@ -27,6 +28,7 @@ namespace HarborSim
             {
                 throw new ArgumentException("Der Name eines Mitarbeiters darf nicht leer sein.");
             }
+
             _id = _nextId;
             _nextId++;
             _name = name;
@@ -35,25 +37,30 @@ namespace HarborSim
             _isBusy = false;
         }
 
+
         public string GetName()
         {
             return _name;
         }
+
 
         public SkillType GetSkillType()
         {
             return _skillType;
         }
 
+
         public SkillLevel GetSkillLevel()
         {
             return _skillLevel;
         }
 
+
         public bool GetIsBusy()
         {
             return _isBusy;
         }
+
 
         // Wird beim tatsächlichen Start eines Tasks aufgerufen.
         public void StartTask()
@@ -63,13 +70,16 @@ namespace HarborSim
             {
                 throw new InvalidOperationException($"{_name} ist bereits beschäftigt.");
             }
+
             _isBusy = true;
         }
+
 
         public void EndTask()
         {
             _isBusy = false;
         }
+
 
         // Vergleich für Sort(): negativ = this kommt zuerst, 0 = gleich, positiv = other zuerst.
         // Sortiert wird nach SkillLevel (Beginner zuerst), bei Gleichstand nach Id,
@@ -81,8 +91,10 @@ namespace HarborSim
             {
                 result = _id.CompareTo(other._id);
             }
+
             return result;
         }
+
 
         // $"..." = interpolierter String (Python: f"...")
         public string GetDescription()

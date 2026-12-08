@@ -1,8 +1,8 @@
-diff --git a/HarborSim/Program.cs b/HarborSim/Program.cs
-index 9bc6a5c..6694d7c 100644
---- a/HarborSim/Program.cs
-+++ b/HarborSim/Program.cs
-@@ -60,10 +60,11 @@ namespace HarborSim
+diff --git a/HarborSim/Program/Program.cs b/HarborSim/Program/Program.cs
+index 0f079fd..bc191a0 100644
+--- a/HarborSim/Program/Program.cs
++++ b/HarborSim/Program/Program.cs
+@@ -66,10 +66,11 @@ namespace HarborSim
                  Console.WriteLine("=== Hauptmenü ===");
                  Console.WriteLine("1  Verfügbarkeit ändern");
                  Console.WriteLine("2  Simulation starten");
@@ -16,7 +16,7 @@ index 9bc6a5c..6694d7c 100644
                  {
                      case 1:
                          ChangeAvailability();
-@@ -71,6 +72,9 @@ namespace HarborSim
+@@ -77,6 +78,9 @@ namespace HarborSim
                      case 2:
                          RunSimulation();
                          break;
@@ -26,9 +26,9 @@ index 9bc6a5c..6694d7c 100644
                      case 0:
                      case EndOfInput:
                          running = false;
-@@ -82,6 +86,21 @@ namespace HarborSim
-             Console.WriteLine("Programm beendet.");
+@@ -89,6 +93,22 @@ namespace HarborSim
          }
+ 
  
 +        // Alle eingelesenen Schiffe alphabetisch nach Name.
 +        // Sortiert wird eine Kopie, damit _menuShips in der CSV-Reihenfolge bleibt.
@@ -44,6 +44,7 @@ index 9bc6a5c..6694d7c 100644
 +                Console.WriteLine("  " + ship.GetDescription());
 +            }
 +        }
++
 +
          // Startzeit: Datum aus dem Argument (yyyy-MM-dd) oder folgender Werktag, jeweils 06:00.
          // Das Argument macht die Tests reproduzierbar.
