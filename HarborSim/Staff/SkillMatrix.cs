@@ -38,34 +38,10 @@ namespace HarborSim
             _matrix[(int)skillType, (int)skillLevel] += count;
         }
 
-        // Überladung 1: Bedarf für genau einen SkillType und ein SkillLevel.
-        // Überladung = gleicher Methodenname, andere Parameter (gibt es in Python so nicht).
+        // Bedarf für genau einen SkillType und ein SkillLevel.
         public int GetCount(SkillType skillType, SkillLevel skillLevel)
         {
             return _matrix[(int)skillType, (int)skillLevel];
-        }
-
-        // Überladung 2: Bedarf eines SkillTypes über alle Levels (eine Zeile aufsummiert).
-        public int GetCount(SkillType skillType)
-        {
-            int sum = 0;
-            // GetLength(1) = Anzahl Spalten, GetLength(0) = Anzahl Zeilen
-            for (int level = 0; level < _matrix.GetLength(1); level++)
-            {
-                sum += _matrix[(int)skillType, level];
-            }
-            return sum;
-        }
-
-        // Überladung 3: Bedarf eines SkillLevels über alle SkillTypes (eine Spalte aufsummiert).
-        public int GetCount(SkillLevel skillLevel)
-        {
-            int sum = 0;
-            for (int type = 0; type < _matrix.GetLength(0); type++)
-            {
-                sum += _matrix[type, (int)skillLevel];
-            }
-            return sum;
         }
     }
 }

@@ -1,7 +1,8 @@
 # Erzeugt eine kommentarfreie Kopie des Projekts (für die Prüfung, dort sind Kommentare verboten).
 # Aufruf: python tools/strip_comments.py <zielordner>
 # Kopiert HarborSim.sln, .gitignore, .gitattributes und den Ordner HarborSim/,
-# entfernt in allen .cs-Dateien // und /* */ Kommentare und schreibt eine kurze README.
+# entfernt in allen .cs-Dateien // und /* */ Kommentare.
+# Keine README dazu: zusätzliche Dateien sind im Basisprojekt der Prüfung verboten.
 import shutil
 import sys
 from pathlib import Path
@@ -9,15 +10,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOP_FILES = ["HarborSim.sln", ".gitignore", ".gitattributes"]
 SKIP_DIRS = {"bin", "obj"}
-
-README = """# HarborSim – ohne Kommentare
-
-Automatisch erzeugt aus dem Branch `main` (tools/strip_comments.py).
-Hier nichts von Hand ändern, der Branch wird bei jedem Push auf `main` überschrieben.
-
-Starten: `dotnet run --project HarborSim`
-"""
-
 
 def strip_code(code):
     """Entfernt Kommentare, lässt Strings und Zeichen ('x') unverändert."""
@@ -98,7 +90,6 @@ def copy_project(target):
             dst.write_text(strip_file(text), encoding="utf-8", newline="\n")
         else:
             shutil.copy2(src, dst)
-    (target / "README.md").write_text(README, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

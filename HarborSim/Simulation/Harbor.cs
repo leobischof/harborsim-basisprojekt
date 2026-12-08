@@ -51,17 +51,13 @@ namespace HarborSim
         // Übersicht vor dem Start: Startzeit, Docks, Schiffe und Mitarbeiter.
         public void PrintOverview()
         {
-            // Kopie sortieren, damit die Reihenfolge der Tasks (CSV-Reihenfolge) gleich bleibt
-            List<Ship> sortedShips = new List<Ship>(_ships);
-            sortedShips.Sort(new ShipComparer());
-
             Console.WriteLine();
             Console.WriteLine("=== Übersicht ===");
             // dddd = Wochentag ausgeschrieben, z. B. "Montag"
             Console.WriteLine($"Start: {_startTime:dddd, dd.MM.yyyy HH:mm}");
             Console.WriteLine($"Docks: {_dockedShips.Length}");
-            Console.WriteLine("Schiffe, sortiert nach Länge:");
-            foreach (Ship ship in sortedShips)
+            Console.WriteLine("Schiffe:");
+            foreach (Ship ship in _ships)
             {
                 Console.WriteLine("  " + ship.GetDescription());
             }
@@ -122,14 +118,15 @@ namespace HarborSim
                 _runningTasks.Add(task);
 
                 // Laut Flussdiagramm wird der Dockplatz belegt, bevor der Start ausgegeben wird
-                int dockNumber = 0;
                 if (task.Type == TaskType.Docking)
                 {
-                    dockNumber = AddShipToDock(task.Ship);
+                    AddShipToDock(task.Ship);
                 }
                 PrintTaskEvent("START", task);
-                if (dockNumber > 0)
+                if (task.Type == TaskType.Docking)
                 {
+                    // IndexOf liefert die Position im Array (ab 0), Docks zählen wir ab 1
+                    int dockNumber = Array.IndexOf(_dockedShips, task.Ship) + 1;
                     Console.WriteLine($"       -> {task.Ship.Name} liegt an Dock {dockNumber}");
                 }
             }
@@ -267,15 +264,15 @@ namespace HarborSim
             return false;
         }
 
-        // Setzt das Schiff in das erste freie Dock und gibt die Docknummer zurück (ab 1).
-        private int AddShipToDock(Ship ship)
+        // Setzt das Schiff in das erste freie Dock.
+        private void AddShipToDock(Ship ship)
         {
             for (int i = 0; i < _dockedShips.Length; i++)
             {
                 if (_dockedShips[i] == null)
                 {
                     _dockedShips[i] = ship;
-                    return i + 1;
+                    return;
                 }
             }
             throw new InvalidOperationException("Kein freies Dock vorhanden.");
