@@ -1,0 +1,43 @@
+diff --git a/HarborSim/Program/Program.Simulation.cs b/HarborSim/Program/Program.Simulation.cs
+index 8c6d38c..67eee47 100644
+--- a/HarborSim/Program/Program.Simulation.cs
++++ b/HarborSim/Program/Program.Simulation.cs
+@@ -13,6 +13,16 @@ namespace HarborSim
+         // (angedockt, beschäftigt) haben könnten. Die IDs zählen dabei weiter.
+         private static void RunSimulation()
+         {
++            // Ohne Schiffe oder ohne Mitarbeiter gibt es nichts zu simulieren
++            int shipCount = CountAvailable(_shipAvailable);
++            int workerCount = CountAvailable(_workerAvailable);
++            if (shipCount == 0 || workerCount == 0)
++            {
++                Console.WriteLine();
++                Console.WriteLine($"Simulation nicht gestartet: {shipCount} Schiffe und {workerCount} Mitarbeiter verfügbar.");
++                return;
++            }
++
+             List<Ship> ships = new List<Ship>();
+             foreach (Ship ship in LoadShips(ShipsPath))
+             {
+@@ -43,5 +53,21 @@ namespace HarborSim
+         {
+             return available.ContainsKey(name) && available[name];
+         }
++
++
++        // Zählt, wie viele Einträge auf verfügbar (true) stehen.
++        private static int CountAvailable(Dictionary<string, bool> available)
++        {
++            int count = 0;
++            foreach (bool isAvailable in available.Values)
++            {
++                if (isAvailable)
++                {
++                    count++;
++                }
++            }
++
++            return count;
++        }
+     }
+ }

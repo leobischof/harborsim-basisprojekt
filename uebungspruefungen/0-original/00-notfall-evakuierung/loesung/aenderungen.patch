@@ -1,0 +1,69 @@
+diff --git a/HarborSim/Simulation/Harbor/Harbor.cs b/HarborSim/Simulation/Harbor/Harbor.cs
+index 0d64619..433b6c9 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.cs
+@@ -62,6 +62,24 @@ namespace HarborSim
+ 
+             while (_pendingTasks.Count > 0 || _runningTasks.Count > 0)
+             {
++                // Notfall mit 1 % Wahrscheinlichkeit (NextDouble liefert 0.0 bis unter 1.0)
++                Random random = new Random();
++                double randomValue = random.NextDouble();
++
++                if (randomValue < 0.01)
++                {
++                    _pendingTasks.Clear();
++
++                    int evacuatedWorkers = EmergencyStopTasks(_runningTasks);
++
++                    Console.WriteLine();
++                    Console.WriteLine("NOTFALL! Sturmwarnung im Hafen.");
++                    Console.WriteLine($"{evacuatedWorkers} Mitarbeiter wurden in Sicherheit gebracht.");
++                    Console.WriteLine("Simulation wurde vorzeitig abgebrochen.");
++
++                    return;
++                }
++
+                 StartPossibleTasks();
+ 
+                 // Blockiert: offene Tasks, aber nichts läuft und nichts konnte starten
+@@ -84,5 +102,22 @@ namespace HarborSim
+ 
+             PrintSummary();
+         }
++
++
++        // Beendet alle übergebenen Tasks und zählt die Mitarbeiter, die dabei frei werden.
++        public static int EmergencyStopTasks(List<Task> runningTasks)
++        {
++            int evacuatedWorkers = 0;
++
++            foreach (Task task in runningTasks)
++            {
++                task.EndTask();
++                evacuatedWorkers += task.GetWorkers().Count;
++            }
++
++            runningTasks.Clear();
++
++            return evacuatedWorkers;
++        }
+     }
+ }
+diff --git a/HarborSim/Simulation/Task.cs b/HarborSim/Simulation/Task.cs
+index 2beaf79..cfd1b02 100644
+--- a/HarborSim/Simulation/Task.cs
++++ b/HarborSim/Simulation/Task.cs
+@@ -43,6 +43,12 @@ namespace HarborSim
+         }
+ 
+ 
++        public List<Worker> GetWorkers()
++        {
++            return _workers;
++        }
++
++
+         // Die Dauer kennt das Schiff, nicht der Task.
+         public TimeSpan GetDuration()
+         {

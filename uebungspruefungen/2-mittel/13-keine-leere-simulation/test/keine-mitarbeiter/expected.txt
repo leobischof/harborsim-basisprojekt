@@ -1,0 +1,46 @@
+HarborSim – Hafensimulation
+10 Schiffe und 1 Mitarbeiter eingelesen.
+
+=== Hauptmenü ===
+1  Verfügbarkeit ändern
+2  Simulation starten
+0  Beenden
+Auswahl: 1
+
+=== Verfügbarkeit ändern ===
+1  Mitarbeiter
+2  Schiffe
+3  Docks (aktuell 3)
+0  Zurück
+Auswahl: 1
+
+=== Mitarbeiter ===
+ 1  Adrian (DockWorker, Expert) – verfügbar
+Nummer zum Umschalten (0 = zurück): 1
+
+=== Mitarbeiter ===
+ 1  Adrian (DockWorker, Expert) – nicht verfügbar
+Nummer zum Umschalten (0 = zurück): 0
+
+=== Verfügbarkeit ändern ===
+1  Mitarbeiter
+2  Schiffe
+3  Docks (aktuell 3)
+0  Zurück
+Auswahl: 0
+
+=== Hauptmenü ===
+1  Verfügbarkeit ändern
+2  Simulation starten
+0  Beenden
+Auswahl: 2
+
+Simulation nicht gestartet: 10 Schiffe und 0 Mitarbeiter verfügbar.
+
+=== Hauptmenü ===
+1  Verfügbarkeit ändern
+2  Simulation starten
+0  Beenden
+Auswahl: 0
+
+Programm beendet.

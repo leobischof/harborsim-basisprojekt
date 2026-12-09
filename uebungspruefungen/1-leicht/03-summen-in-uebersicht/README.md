@@ -1,25 +1,35 @@
-# Aufgabe 3 – Container und Passagiere gesamt in der Übersicht
+# Beispielerweiterung – Container und Passagiere gesamt in der Übersicht
 
-**Stufe:** leicht · **Zielzeit:** 10 Minuten · **Stoff:** Get-Methoden, Schleifen, `is` und Cast (UE03–UE05)
+## Angabe
 
-## Ausgangslage
+*Erweitern Sie Ihr Projekt mit Anpassungen der derzeitigen Lösung bzw. Implementierung zusätzlicher Attribute, Methoden und/oder Klassen.*
 
-Die Hafenleitung will vor dem Start der Simulation auf einen Blick sehen, wie viel Arbeit ansteht:
-wie viele Container insgesamt verladen werden und wie viele Passagiere an Bord gehen.
+Die Hafenleitung will vor dem Start der Simulation auf einen Blick sehen, wie viel Arbeit
+ansteht: wie viele Container insgesamt verladen werden und wie viele Passagiere an Bord gehen.
 
-## Anforderungen
+Implementieren Sie dazu in der Klasse „CargoShip“ eine neue Methode „GetContainerNumber“ und in
+der Klasse „PassengerShip“ eine neue Methode „GetPassengerNumber“, die jeweils die Anzahl
+zurückgeben. Die Felder selbst bleiben `private`, von außen darf die Anzahl nur gelesen, nicht
+geändert werden.
 
-1. In der Übersicht (`=== Übersicht ===`) stehen direkt **nach der Schiffsliste** und **vor**
-   `Mitarbeiter:` zwei neue Zeilen:
-   ```
-   Container gesamt: <Summe der Container aller Frachtschiffe>
-   Passagiere gesamt: <Summe der Passagiere aller Passagierschiffe>
-   ```
-2. Gibt es keine Schiffe eines Typs, steht dort `0`.
-3. Die Anzahl der Container bzw. Passagiere bleibt in den Schiffsklassen `private`. Von außen darf
-   sie nur gelesen, nicht geändert werden.
+Des Weiteren soll die bestehende Methode „PrintOverview()“ in der Klasse „Harbor“ erweitert
+werden. Direkt nach der Schiffsliste und vor `Mitarbeiter:` stehen zwei neue Zeilen
+`Container gesamt: <Summe>` und `Passagiere gesamt: <Summe>`.
 
-## Beispielausgabe (Ausschnitt, normale Daten)
+Gibt es keine Schiffe eines Typs, steht dort `0`.
+
+## Hinweise
+
+- Die Übersicht druckt `PrintOverview` in `Simulation/Harbor/Harbor.Output.cs`.
+- Die Liste enthält `Ship`-Objekte. Ob ein Schiff in Wirklichkeit ein `CargoShip` ist, prüft man
+  mit `is` (Python: `isinstance`). Danach kommt man mit einem Cast an dessen eigene Methoden.
+
+## Zum Üben
+
+**Aufgabe 3** · **Stufe:** leicht · **Zielzeit:** 10 Minuten · **Stoff:** Get-Methoden, Schleifen,
+`is` und Cast (UE03–UE05)
+
+### Beispielausgabe (Ausschnitt, normale Daten)
 
 ```
 Schiffe:
@@ -34,14 +44,7 @@ Mitarbeiter:
 
 Die vollständige Soll-Ausgabe liegt in `test/normale-daten/expected.txt`.
 
-## Hinweise
-
-- Die Übersicht druckt `Harbor.PrintOverview` in `Simulation/Harbor/Harbor.Output.cs`.
-- Die Liste enthält `Ship`-Objekte. Ob ein Schiff in Wirklichkeit ein `CargoShip` ist, prüft man mit
-  `is` (Python: `isinstance`). Danach kommt man mit einem Cast an dessen eigene Members.
-- `Ships/CargoShip.cs` und `Ships/PassengerShip.cs` brauchen dafür je eine Get-Methode, die das Feld zurückgibt.
-
-## Testen
+### Testen
 
 ```
 powershell -ExecutionPolicy Bypass -File uebungspruefungen/pruefe-loesung.ps1 1-leicht/03-summen-in-uebersicht -Eigene

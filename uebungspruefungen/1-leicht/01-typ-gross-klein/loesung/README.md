@@ -1,30 +1,41 @@
 # Lösung zu Aufgabe 1 – Schiffstyp unabhängig von Groß-/Kleinschreibung
 
 Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch): nur die geänderten Zeilen,
-`-` = Zeile fällt weg, `+` = Zeile kommt dazu. Der restliche Code ist das Basisprojekt.
+`-` = Zeile fällt weg, `+` = Zeile kommt dazu. Betroffen ist nur `Program/Program.Parse.cs`.
 
-## Idee
+## Lösungsablauf, Teil 1 – Vergleich in Kleinbuchstaben
 
-Vor dem Vergleich wird der Typ in Kleinbuchstaben umgewandelt, und die `case`-Zweige vergleichen
-mit kleingeschriebenen Texten. Damit landen alle Schreibweisen im selben Zweig.
+Im `switch` der Parse-Methode wird der Typ vor dem Vergleich klein gemacht, und die `case`-Zweige
+vergleichen mit kleingeschriebenen Texten:
 
 ```csharp
-switch (type.ToLower())      // Python: match type.lower():
+switch (type.ToLower())
 {
     case "cargo":
         return new CargoShip(name, length, beam, draft, val1);
     case "passenger":
         return new PassengerShip(name, length, beam, draft, val1);
+```
+
+Damit landen alle Schreibweisen im selben Zweig. `ToLower()` liefert einen neuen String, `type`
+selbst ändert sich nicht.
+
+Python: `match type.lower():` mit `case "cargo":`.
+
+## Lösungsablauf, Teil 2 – Meldung mit dem Originaltyp
+
+Der `default`-Zweig bleibt, wie er war:
+
+```csharp
     default:
         throw new FormatException($"unbekannter Schiffstyp \"{type}\"");
 }
 ```
 
-## Warum so
+Weil nur im `switch` mit `type.ToLower()` gearbeitet wird und `type` unverändert bleibt, zeigt die
+Meldung den Typ so, wie er in der Datei steht (also `"Tanker"`, nicht `"tanker"`).
 
-- `type` selbst bleibt unverändert, deshalb zeigt die Fehlermeldung im `default`-Zweig den Typ so,
-  wie er in der Datei steht (Anforderung 2).
-- `ToLower()` liefert einen **neuen** String, Strings ändern sich in C# (wie in Python) nie selbst.
+Python: Strings ändern sich auch dort nie selbst, `type.lower()` lässt `type` unverändert.
 
 ## Prüfen
 

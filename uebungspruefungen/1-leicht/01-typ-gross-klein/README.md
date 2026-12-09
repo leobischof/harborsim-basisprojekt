@@ -1,22 +1,33 @@
-# Aufgabe 1 – Schiffstyp unabhängig von Groß-/Kleinschreibung
+# Beispielerweiterung – Schiffstyp unabhängig von Groß-/Kleinschreibung
 
-**Stufe:** leicht · **Zielzeit:** 10 Minuten · **Stoff:** Strings, `switch` (UE03)
+## Angabe
 
-## Ausgangslage
+*Erweitern Sie Ihr Projekt mit Anpassungen der derzeitigen Lösung bzw. Implementierung zusätzlicher Attribute, Methoden und/oder Klassen.*
 
 Die Reederei schickt ihre `ships.csv` neuerdings aus einem anderen Programm. Dort steht der
-Schiffstyp mal als `cargo`, mal als `PASSENGER`, mal wie bisher als `Cargo`. Das Basisprojekt kennt
-nur die exakte Schreibweise `Cargo`/`Passenger` und überspringt alle anderen Zeilen.
+Schiffstyp mal als „cargo“, mal als „PASSENGER“, mal wie bisher als „Cargo“. Das derzeitige
+Programm erkennt nur die exakte Schreibweise „Cargo“ bzw. „Passenger“ und überspringt alle
+anderen Zeilen.
 
-## Anforderungen
+Passen Sie die bestehende Methode in der Klasse „Program“ an, die aus einer CSV-Zeile ein Schiff
+erzeugt, sodass der Schiffstyp unabhängig von Groß- und Kleinschreibung erkannt wird: „cargo“,
+„Cargo“, „CARGO“ und „cArGo“ sind alle ein Frachtschiff, dasselbe gilt für „Passenger“.
 
-1. Der Schiffstyp in `ships.csv` wird **unabhängig von Groß- und Kleinschreibung** erkannt:
-   `cargo`, `Cargo`, `CARGO`, `cArGo` sind alle ein Frachtschiff, dasselbe gilt für `Passenger`.
-2. Ein wirklich unbekannter Typ (z. B. `Tanker`) wird weiterhin übersprungen, mit derselben
-   Meldung wie bisher. In der Meldung steht der Typ so, wie er in der Datei steht.
-3. Sonst ändert sich nichts an der Ausgabe.
+Ein wirklich unbekannter Typ (z. B. „Tanker“) soll weiterhin mit derselben Meldung wie bisher
+übersprungen werden. In der Meldung steht der Typ so, wie er in der Datei steht.
 
-## Testdaten
+Sonst ändert sich nichts an der Ausgabe.
+
+## Hinweise
+
+- Betroffen ist nur eine Methode in `Program/Program.Parse.cs`.
+- Python-Gegenstück: `text.lower()`.
+
+## Zum Üben
+
+**Aufgabe 1** · **Stufe:** leicht · **Zielzeit:** 10 Minuten · **Stoff:** Strings, `switch` (UE03)
+
+### Testdaten
 
 `test/gemischte-schreibweise/ships.csv`:
 
@@ -29,7 +40,7 @@ Seaside Spirit,passenger,156,23.5,5.9,420
 Black Pearl,Tanker,120,20.0,6.0,500
 ```
 
-## Beispielausgabe (Anfang)
+### Beispielausgabe (Anfang)
 
 ```
 Zeile 6 in ships.csv übersprungen: unbekannter Schiffstyp "Tanker"
@@ -37,16 +48,11 @@ HarborSim – Hafensimulation
 4 Schiffe und 20 Mitarbeiter eingelesen.
 ```
 
-Im Basisprojekt stehen hier stattdessen drei Meldungen (`"cargo"`, `"PASSENGER"`, `"passenger"`)
-und nur 1 eingelesenes Schiff. Die vollständige Soll-Ausgabe liegt in
+Im derzeitigen Programm stehen hier stattdessen drei Meldungen (`"cargo"`, `"PASSENGER"`,
+`"passenger"`) und nur 1 eingelesenes Schiff. Die vollständige Soll-Ausgabe liegt in
 `test/gemischte-schreibweise/expected.txt`.
 
-## Hinweise
-
-- Betroffen ist nur **eine Methode** in `Program/Program.Parse.cs`: die, die aus einer CSV-Zeile ein Schiff macht.
-- Python-Gegenstück: `text.lower()`.
-
-## Testen
+### Testen
 
 ```
 powershell -ExecutionPolicy Bypass -File uebungspruefungen/pruefe-loesung.ps1 1-leicht/01-typ-gross-klein -Eigene

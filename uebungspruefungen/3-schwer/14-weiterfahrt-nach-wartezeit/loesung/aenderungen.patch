@@ -1,0 +1,65 @@
+diff --git a/HarborSim/Simulation/Harbor/Harbor.cs b/HarborSim/Simulation/Harbor/Harbor.cs
+index 0d64619..ab7f9d0 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.cs
+@@ -11,6 +11,9 @@ namespace HarborSim
+     // Hier stehen die Felder, der Konstruktor und die Simulationsschleife Run.
+     public partial class Harbor
+     {
++        // So lange wartet ein Schiff höchstens auf einen Liegeplatz
++        private const int MaxWaitingHours = 6;
++
+         private DateTime _currentTime;
+         // Startzeit merken, um am Ende die Gesamtdauer auszurechnen
+         private DateTime _startTime;
+@@ -62,6 +65,26 @@ namespace HarborSim
+ 
+             while (_pendingTasks.Count > 0 || _runningTasks.Count > 0)
+             {
++                // Wartezeit abgelaufen: wer noch nicht angedockt hat, fährt weiter
++                if (_currentTime >= _startTime.AddHours(MaxWaitingHours))
++                {
++                    // Erst sammeln, dann löschen: während foreach darf sich die Liste nicht ändern
++                    List<Ship> waitingShips = new List<Ship>();
++                    foreach (Task task in _pendingTasks)
++                    {
++                        if (task.GetTaskType() == TaskType.Docking)
++                        {
++                            waitingShips.Add(task.GetShip());
++                        }
++                    }
++
++                    foreach (Ship ship in waitingShips)
++                    {
++                        int removedTasks = RemoveTasksOfShip(_pendingTasks, ship);
++                        Console.WriteLine($"{_currentTime:HH:mm}  {ship.GetName()} fährt weiter ({removedTasks} Tasks gestrichen)");
++                    }
++                }
++
+                 StartPossibleTasks();
+ 
+                 // Blockiert: offene Tasks, aber nichts läuft und nichts konnte starten
+@@ -84,5 +107,23 @@ namespace HarborSim
+ 
+             PrintSummary();
+         }
++
++
++        // Entfernt alle Tasks des Schiffs aus der Liste und liefert, wie viele es waren.
++        // Rückwärts, damit RemoveAt die noch nicht geprüften Indizes nicht verschiebt.
++        public static int RemoveTasksOfShip(List<Task> tasks, Ship ship)
++        {
++            int removedTasks = 0;
++            for (int i = tasks.Count - 1; i >= 0; i--)
++            {
++                if (tasks[i].GetShip() == ship)
++                {
++                    tasks.RemoveAt(i);
++                    removedTasks++;
++                }
++            }
++
++            return removedTasks;
++        }
+     }
+ }

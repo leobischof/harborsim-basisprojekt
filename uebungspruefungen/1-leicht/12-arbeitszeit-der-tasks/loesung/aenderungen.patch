@@ -1,0 +1,38 @@
+diff --git a/HarborSim/Simulation/Harbor/Harbor.Output.cs b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+index 53abc47..52d92f9 100644
+--- a/HarborSim/Simulation/Harbor/Harbor.Output.cs
++++ b/HarborSim/Simulation/Harbor/Harbor.Output.cs
+@@ -47,6 +47,9 @@ namespace HarborSim
+             Console.WriteLine($"Dauer: {(int)duration.TotalHours} h {duration.Minutes} min");
+             Console.WriteLine($"Abgeschlossene Tasks: {_finishedTasks.Count} von {taskCount}");
+ 
++            TimeSpan workDuration = Task.GetTotalDuration(_finishedTasks);
++            Console.WriteLine($"Arbeitszeit der Tasks: {(int)workDuration.TotalHours} h {workDuration.Minutes} min");
++
+             if (_pendingTasks.Count == 0)
+             {
+                 Console.WriteLine("Alle Tasks wurden durchgeführt.");
+diff --git a/HarborSim/Simulation/Task.cs b/HarborSim/Simulation/Task.cs
+index 2beaf79..1aae35d 100644
+--- a/HarborSim/Simulation/Task.cs
++++ b/HarborSim/Simulation/Task.cs
+@@ -50,6 +50,19 @@ namespace HarborSim
+         }
+ 
+ 
++        // Summe der Dauer aller übergebenen Tasks.
++        public static TimeSpan GetTotalDuration(List<Task> tasks)
++        {
++            TimeSpan totalDuration = TimeSpan.Zero;
++            foreach (Task task in tasks)
++            {
++                totalDuration += task.GetDuration();
++            }
++
++            return totalDuration;
++        }
++
++
+         // Start laut Flowchart "Task-Lebenszyklus".
+         public void StartTask(List<Worker> workers, DateTime startTime)
+         {
