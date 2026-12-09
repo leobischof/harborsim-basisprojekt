@@ -1,16 +1,18 @@
 # Lösung zu Aufgabe 11 – Neuer Task Bunkern
 
-Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
-`Simulation/TaskType.cs`, `Simulation/Task.cs`, die Klasse `Ship` (Ordner `Ships/Ship/`) und die
-Klasse `Harbor` (Ordner `Simulation/Harbor/`).
+Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch): nur die geänderten Zeilen,
+`-` = Zeile fällt weg, `+` = Zeile kommt dazu. Betroffen sind `Simulation/TaskType.cs`,
+`Simulation/Task.cs`, die Klasse `Ship` (Ordner `Ships/Ship/`) und die Klasse `Harbor` (Ordner
+`Simulation/Harbor/`).
 
-## Idee
+## Lösungsablauf, Teil 1 – Neuer Tasktyp und was das Schiff dafür weiß
 
-**1. Neuer Wert im Enum** (`TaskType.cs`): `Bunkering` zwischen `Loading` und `Undocking`.
-
-**2. Das Schiff weiß, was Bunkern braucht** (`Ship.Staff.cs`, `Ship.cs`, `Ship.State.cs`):
+In `TaskType.cs` kommt `Bunkering` zwischen `Loading` und `Undocking` dazu. Bedarf, Dauer und
+Meldung gehören zum Schiff, dort stehen auch `GetDockingStaff`, `GetLoadingStaff` und
+`GetDuration`:
 
 ```csharp
+// Ship.Staff.cs – gleich für alle Schiffstypen, darum nicht virtual
 public SkillMatrix GetBunkeringStaff()
 {
     SkillMatrix staff = new SkillMatrix();
@@ -18,58 +20,56 @@ public SkillMatrix GetBunkeringStaff()
     return staff;
 }
 
-// in GetDuration:
+// Ship.cs, im switch von GetDuration
 case TaskType.Bunkering:
     return TimeSpan.FromMinutes(40);
 
+// Ship.State.cs
 public void Bunker()
 {
-    Console.WriteLine($"       -> {Name}: Treibstoff gebunkert");
+    Console.WriteLine($"       -> {_name}: Treibstoff gebunkert");
 }
 ```
 
-**3. `Task.EndTask` ruft `Ship.Bunker()` auf**, wenn der Task ein Bunkering ist. Das ist derselbe
-Weg wie `Ship.Load()` beim Loading.
+`Task.EndTask` ruft im neuen Zweig `else if (_type == TaskType.Bunkering)` die Methode
+`_ship.Bunker()` auf, auf demselben Weg wie `Load()` beim Loading. `CanDoTask` muss nicht geändert
+werden: Alles außer Docking geht nur im angedockten Zustand, das passt auch fürs Bunkern.
 
-**4. Der Hafen legt vier Tasks an und kennt die Reihenfolge-Regeln** (`Harbor.cs`, `Harbor.Start.cs`):
+Python: ein neuer Wert in der `Enum`-Klasse und ein neuer `case` im `match` über den Tasktyp.
+
+## Lösungsablauf, Teil 2 – Vier Tasks und die Reihenfolge-Regeln in „Harbor“
+
+In `Harbor.cs` kommt zwischen Loading und Undocking
+`_pendingTasks.Add(new Task(TaskType.Bunkering, ship));` dazu. In `Harbor.Start.cs` wird aus
+`HasPendingLoadingTask(ship)` die allgemeinere Methode `HasPendingTask(ship, type)`, der Tasktyp ist
+jetzt ein Parameter. Damit lauten die Regeln in `CanStartTask`:
 
 ```csharp
-_pendingTasks.Add(new Task(TaskType.Bunkering, ship));   // nach Loading, vor Undocking
-
-// in CanStartTask:
+// Bunkern erst nach dem Beladen
 if (task.GetTaskType() == TaskType.Bunkering && HasPendingTask(ship, TaskType.Loading))
 {
     return false;
 }
+
+// Ablegen erst, wenn beladen und gebunkert ist
 if (task.GetTaskType() == TaskType.Undocking
     && (HasPendingTask(ship, TaskType.Loading) || HasPendingTask(ship, TaskType.Bunkering)))
 {
     return false;
 }
-...
-else if (task.GetTaskType() == TaskType.Bunkering)
-{
-    requirement = ship.GetBunkeringStaff();
-}
 ```
 
-Aus `HasPendingLoadingTask(ship)` wird `HasPendingTask(ship, type)`. Der Tasktyp ist jetzt ein
-Parameter, so braucht man nicht für jeden Typ eine eigene, fast gleiche Methode.
+Bei der Wahl des Personals kommt
+`else if (task.GetTaskType() == TaskType.Bunkering) { requirement = ship.GetBunkeringStaff(); }`
+dazu.
 
-## Warum so
+Es braucht beide Regeln. Ohne die Bunkern-Regel würde ein Schiff bunkern, bevor es beladen ist
+(nach dem Beladen wird die Liste von vorne durchsucht). Ohne die Ablegen-Regel fällt der Fehler nur
+auf, wenn das Bunkern gerade kein Personal bekommt, das Ablegen aber schon. Genau das prüft
+`ein-qualifizierter`: Quirin bunkert noch die Ida, also müsste die Jola sonst ohne Treibstoff
+ablegen.
 
-- **Bedarf und Dauer gehören zum Schiff:** Dort stehen auch `GetDockingStaff`, `GetLoadingStaff` und
-  `GetDuration`. `GetBunkeringStaff` ist nicht `virtual`, weil die Regel für alle Schiffstypen gleich
-  ist. `CanDoTask` muss nicht geändert werden: Alles außer Docking geht nur im angedockten Zustand,
-  das passt auch fürs Bunkern.
-- **Die Reihenfolge braucht beide Regeln.** Ohne die Bunkern-Regel würde ein Schiff bunkern, bevor
-  es beladen ist (das Bunkering steht zwar später in der Liste, aber während des Beladens ist das
-  Schiff nur beschäftigt, danach wird die Liste von vorne durchsucht). Ohne die Ablegen-Regel fällt
-  der Fehler nur auf, wenn das Bunkern gerade kein Personal bekommt, das Ablegen aber schon. Genau
-  das prüft das Szenario `ein-qualifizierter`: Quirin bunkert noch die Ida, also müsste die Jola
-  sonst ohne Treibstoff ablegen.
-- **Eine Hilfsmethode mit Parameter** statt zwei Kopien: `HasPendingTask` ist die einzige Stelle,
-  die die offene Liste durchsucht.
+Python: `def has_pending_task(self, ship, type):` statt einer eigenen Methode pro Tasktyp.
 
 ## Prüfen
 

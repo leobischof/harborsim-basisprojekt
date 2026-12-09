@@ -1,29 +1,44 @@
-# Aufgabe 8 – Docks mit Wassertiefe
+# Beispielerweiterung – Docks mit Wassertiefe
 
-**Stufe:** schwer · **Zielzeit:** 20 Minuten · **Stoff:** Arrays, Methoden, Schleifen (UE03–UE06)
+## Angabe
 
-## Ausgangslage
+*Erweitern Sie Ihr Projekt mit Anpassungen der derzeitigen Lösung bzw. Implementierung zusätzlicher Attribute, Methoden und/oder Klassen.*
 
 Bisher passt jedes Schiff an jedes Dock. In Wirklichkeit sind die Docks unterschiedlich tief, und
 ein Schiff mit großem Tiefgang würde im flachen Dock auf Grund laufen.
 
-## Anforderungen
+Legen Sie dazu in der Klasse „Harbor“ ein Attribut vom Typ `double[]` an, das für jedes Dock die
+Wassertiefe speichert: Dock 1 ist 6 m tief, jedes weitere Dock 2,5 m tiefer (Dock 2: 8,5 m,
+Dock 3: 11 m, …). Das gilt für jede Anzahl Docks, die im Menü eingestellt ist.
 
-1. Jedes Dock hat eine **Wassertiefe**: Dock 1 ist 6 m tief, jedes weitere Dock 2,5 m tiefer
-   (Dock 2: 8,5 m, Dock 3: 11 m, ...). Das gilt für jede Anzahl Docks, die im Menü eingestellt ist.
-   Speichere die Tiefen in einem `double[]`.
-2. Ein Schiff passt in ein Dock, wenn sein **Tiefgang kleiner** als die Wassertiefe ist.
-3. Beim Andocken nimmt ein Schiff das **erste freie Dock, in das es passt**. Ist keines frei, wartet
-   es (der Docking-Task startet noch nicht), genau wie bisher bei vollen Docks.
-4. In der Übersicht wird die Zeile `Docks: 3` zu
-   `Docks: 3 (Wassertiefe: 6 m, 8,5 m, 11 m)`.
-5. Nach der Schiffsliste der Übersicht (vor `Mitarbeiter:`) steht für jedes Schiff, das in **kein**
-   Dock passt, eine Zeile `Passt in kein Dock: <Name> (<Tiefgang> m Tiefgang)`, in der Reihenfolge
-   der CSV. Passen alle, gibt es keine solche Zeile.
-6. Ein Schiff, das in kein Dock passt, wird nie angedockt. Am Ende blockiert die Simulation mit
-   seinen drei Tasks; das erledigt der vorhandene Code von selbst.
+Ein Schiff passt in ein Dock, wenn sein Tiefgang kleiner als die Wassertiefe ist. Beim Andocken
+nimmt ein Schiff das erste freie Dock, in das es passt. Ist keines frei, wartet es (der
+Docking-Task startet noch nicht), genau wie bisher bei vollen Docks.
 
-## Beispielausgabe
+Des Weiteren soll die bestehende Methode „PrintOverview()“ erweitert werden. Die Zeile `Docks: 3`
+wird zu `Docks: 3 (Wassertiefe: 6 m, 8,5 m, 11 m)`. Nach der Schiffsliste (vor `Mitarbeiter:`)
+steht für jedes Schiff, das in kein Dock passt, eine Zeile
+`Passt in kein Dock: <Name> (<Tiefgang> m Tiefgang)`, in der Reihenfolge der CSV. Passen alle,
+gibt es keine solche Zeile.
+
+Ein Schiff, das in kein Dock passt, wird nie angedockt. Am Ende blockiert die Simulation mit
+seinen drei Tasks, das erledigt der vorhandene Code von selbst.
+
+## Hinweise
+
+- Alles passiert in der Klasse `Harbor` (Ordner `Simulation/Harbor/`). Die Docks sind dort schon
+  ein Array: `_dockedShips` (`null` = frei). Ein zweites Array mit demselben Index passt gut dazu.
+- Betroffen sind `HasFreeDock`, `AddShipToDock` und `PrintOverview`. Eine Methode, die den Index
+  des passenden freien Docks liefert (oder `-1`), erspart doppelten Code.
+- Ein `double` in `$"..."` wird mit Komma ausgegeben (`8,5`), weil das Programm auf Deutsch
+  (Österreich) eingestellt ist. `6.0` erscheint als `6`.
+
+## Zum Üben
+
+**Aufgabe 8** · **Stufe:** schwer · **Zielzeit:** 20 Minuten · **Stoff:** Arrays, Methoden,
+Schleifen (UE03–UE06)
+
+### Beispielausgabe
 
 Mit den normalen Daten und 3 Docks:
 
@@ -52,22 +67,13 @@ Nicht durchführbare Tasks:
 Oceanic Horizon (10,4 m Tiefgang) passt nur in Dock 3 und wartet, bis genau dieses frei wird,
 obwohl Dock 2 schon vorher frei ist.
 
-## Testszenarien
+### Testszenarien
 
 - `test/normale-daten/`: Eingaben `2`, `0`. Ganze Simulation mit 3 Docks.
 - `test/fuenf-docks/`: Eingaben `1`, `3`, `5`, `0`, `2`, `0`. Erst 5 Docks einstellen, dann
   simulieren. Jetzt passt auch Grand Meridian (in Dock 4, 13,5 m).
 
-## Hinweise
-
-- Alles passiert in der Klasse `Harbor` (Ordner `Simulation/Harbor/`). Die Docks sind dort schon ein Array:
-  `_dockedShips` (`null` = frei). Ein zweites Array mit demselben Index passt gut dazu.
-- Betroffen sind `HasFreeDock`, `AddShipToDock` und `PrintOverview`. Eine Methode, die den Index
-  des passenden freien Docks liefert (oder `-1`), erspart doppelten Code.
-- Ein `double` in `$"..."` wird mit Komma ausgegeben (`8,5`), weil das Programm auf Deutsch
-  (Österreich) eingestellt ist. `6.0` erscheint als `6`.
-
-## Testen
+### Testen
 
 ```
 powershell -ExecutionPolicy Bypass -File uebungspruefungen/pruefe-loesung.ps1 3-schwer/08-docks-wassertiefe -Eigene

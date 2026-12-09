@@ -3,7 +3,7 @@
 # Aufruf: python tools/make_pdf.py              (alle Aufgaben unter uebungspruefungen/)
 #         python tools/make_pdf.py <ordner> ... (nur diese Aufgaben)
 # Kann nur, was die Angaben brauchen: Überschriften, Absätze, Listen, Tabellen, Codeblöcke,
-# `code`, **fett** und [Links](...).
+# `code`, **fett**, *kursiv* und [Links](...).
 import html
 import re
 import shutil
@@ -37,7 +37,7 @@ a { color: #1f4e79; }
 
 
 def inline(text):
-    """Code, Fett und Links innerhalb einer Zeile."""
+    """Code, Fett, Kursiv und Links innerhalb einer Zeile."""
     # Codestücke erst durch Platzhalter ersetzen: so wirkt **fett** auch um `code` herum,
     # und ein ** im Code bleibt unangetastet.
     codes = []
@@ -48,6 +48,7 @@ def inline(text):
 
     text = html.escape(re.sub(r"`([^`]+)`", keep_code, text))
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"(?<![*\w])\*(?!\s)([^*]+?)\*(?![*\w])", r"<em>\1</em>", text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
     return re.sub(r"\x00(\d+)\x00", lambda match: codes[int(match.group(1))], text)
 

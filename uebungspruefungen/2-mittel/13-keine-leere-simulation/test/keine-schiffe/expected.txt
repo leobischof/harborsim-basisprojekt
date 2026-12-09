@@ -1,0 +1,46 @@
+HarborSim – Hafensimulation
+1 Schiffe und 20 Mitarbeiter eingelesen.
+
+=== Hauptmenü ===
+1  Verfügbarkeit ändern
+2  Simulation starten
+0  Beenden
+Auswahl: 1
+
+=== Verfügbarkeit ändern ===
+1  Mitarbeiter
+2  Schiffe
+3  Docks (aktuell 3)
+0  Zurück
+Auswahl: 2
+
+=== Schiffe ===
+ 1  Baltic Venture (92 m) – verfügbar
+Nummer zum Umschalten (0 = zurück): 1
+
+=== Schiffe ===
+ 1  Baltic Venture (92 m) – nicht verfügbar
+Nummer zum Umschalten (0 = zurück): 0
+
+=== Verfügbarkeit ändern ===
+1  Mitarbeiter
+2  Schiffe
+3  Docks (aktuell 3)
+0  Zurück
+Auswahl: 0
+
+=== Hauptmenü ===
+1  Verfügbarkeit ändern
+2  Simulation starten
+0  Beenden
+Auswahl: 2
+
+Simulation nicht gestartet: 0 Schiffe und 20 Mitarbeiter verfügbar.
+
+=== Hauptmenü ===
+1  Verfügbarkeit ändern
+2  Simulation starten
+0  Beenden
+Auswahl: 0
+
+Programm beendet.

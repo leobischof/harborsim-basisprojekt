@@ -1,13 +1,14 @@
 # Lösung zu Aufgabe 9 – Passagierschiffe haben Vorrang
 
-Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
-`Ships/Ship/Ship.cs`, `Ships/PassengerShip.cs`, `Simulation/Harbor/Harbor.cs` und die neue Datei
-`Ships/DockingOrderComparer.cs`.
+Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch): nur die geänderten Zeilen,
+`-` = Zeile fällt weg, `+` = Zeile kommt dazu. Betroffen sind `Ships/Ship/Ship.cs`,
+`Ships/PassengerShip.cs`, die neue Datei `Ships/DockingOrderComparer.cs` und
+`Simulation/Harbor/Harbor.cs`.
 
-## Idee
+## Lösungsablauf, Teil 1 – Vorrang und „DockingOrderComparer“
 
-**1. Die Schiffe sagen selbst, ob sie Vorrang haben.** `Ship` bekommt eine virtuelle Methode,
-`PassengerShip` überschreibt sie:
+`Ship` bekommt `GetId()` (gibt nur `_id` zurück) und eine virtuelle Methode, `PassengerShip`
+überschreibt sie:
 
 ```csharp
 // Ship.cs
@@ -23,55 +24,55 @@ public override bool GetHasPriority()
 }
 ```
 
-In Python wäre das ein Klassenattribut `has_priority = False` in `Ship` und `True` in
-`PassengerShip`.
-
-**2. Der Comparer legt die Reihenfolge fest.** `Compare` liefert eine negative Zahl, wenn `x`
-zuerst kommt, und eine positive, wenn `y` zuerst kommt:
+Der Comparer liefert eine negative Zahl, wenn `x` zuerst kommt, und eine positive, wenn `y` zuerst
+kommt:
 
 ```csharp
 public int Compare(Ship x, Ship y)
 {
     if (x.GetHasPriority() && !y.GetHasPriority())
     {
-        return -1;                  // x hat Vorrang, y nicht
+        return -1;
     }
+
     if (!x.GetHasPriority() && y.GetHasPriority())
     {
-        return 1;                   // y hat Vorrang, x nicht
+        return 1;
     }
-    return x.GetId().CompareTo(y.GetId());   // gleicher Vorrang: CSV-Reihenfolge
+
+    // Sort ist nicht stabil, deshalb entscheidet bei Gleichstand die Id
+    return x.GetId().CompareTo(y.GetId());
 }
 ```
 
-Python: `ships.sort(key=lambda s: (not s.has_priority, s.id))`.
+Virtuelle Methode statt `if (ship is PassengerShip)`: Ein neuer Schiffstyp mit Vorrang überschreibt
+einfach `GetHasPriority()`, `Harbor` bleibt gleich. Ohne den Id-Vergleich besteht `normale-daten`
+(10 Schiffe) trotzdem, `viele-schiffe` (18 Schiffe) aber nicht: Bis 16 Elemente lässt .NET gleiche
+Elemente in Ruhe, ab 17 nicht mehr sicher. Dort legt dann Nereus vor Helios an.
 
-**3. `Harbor` sortiert eine Kopie, bevor es die Tasks anlegt:**
+Python: Klassenattribut `has_priority = False` in `Ship`, `True` in `PassengerShip`, sortiert nach
+dem Schlüssel `(not s.has_priority, s.id)`.
+
+## Lösungsablauf, Teil 2 – Tasks in sortierter Reihenfolge anlegen
+
+In `Harbor.cs`, wo die drei Tasks je Schiff angelegt werden, läuft die Schleife jetzt über eine
+sortierte Kopie:
 
 ```csharp
-List<Ship> taskOrder = new List<Ship>(_ships);   // Python: list(ships)
+// Eine Kopie sortieren, damit _ships in CSV-Reihenfolge bleibt.
+List<Ship> taskOrder = new List<Ship>(_ships);
 taskOrder.Sort(new DockingOrderComparer());
 foreach (Ship ship in taskOrder)
 {
-    ... // drei Tasks wie bisher
+    // drei Tasks wie bisher
 }
 ```
 
 Der Rest der Simulation bleibt, wie er ist: Sie geht `_pendingTasks` von vorne nach hinten durch
-und startet alles, was gerade möglich ist.
+und startet alles, was gerade möglich ist. `_ships` bleibt in CSV-Reihenfolge, deshalb ändert sich
+die Übersicht nicht.
 
-## Warum so
-
-- **Virtuelle Methode statt `if (ship is PassengerShip)`:** Ein neuer Schiffstyp mit Vorrang (z. B. ein
-  Rettungsschiff) überschreibt einfach `GetHasPriority()`. `Harbor` muss dafür nicht geändert werden.
-- **Eigene Comparer-Klasse:** So baut `Ship` keine feste Sortierung ein, und die Übersicht bleibt
-  in CSV-Reihenfolge.
-- **Id als Gleichstand-Regel:** `List.Sort` ist nicht stabil. Bis 16 Elemente sortiert .NET zwar
-  so, dass gleiche Elemente in Ruhe bleiben, ab 17 ist das nicht mehr sicher. Ohne den
-  Id-Vergleich besteht `normale-daten` (10 Schiffe) trotzdem, `viele-schiffe` (18 Schiffe) aber
-  nicht: Dort legt dann Nereus vor Helios an.
-- **Kopie sortieren:** `_ships` bleibt in CSV-Reihenfolge. Wer die Liste sonst noch durchgeht,
-  bekommt nicht plötzlich eine andere Reihenfolge.
+Python: `task_order = list(ships)` und dann `task_order.sort(...)`, nicht `ships.sort(...)`.
 
 ## Prüfen
 

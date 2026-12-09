@@ -1,17 +1,19 @@
 # Lösung zu Aufgabe 5 – Schiffe nach Name sortieren
 
-Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch). Betroffen sind
-`Program/Program.cs` (Menü), `Program/Program.Menu.cs` (neue Methode `PrintShipsByName`) und die neue Datei
-`Ships/ShipNameComparer.cs`.
+Die Änderung steht als Patch in [aenderungen.patch](aenderungen.patch): nur die geänderten Zeilen,
+`-` = Zeile fällt weg, `+` = Zeile kommt dazu. Betroffen sind die neue Datei
+`Ships/ShipNameComparer.cs`, `Program/Program.Menu.cs` (neue Methode `PrintShipsByName`) und
+`Program/Program.cs` (Menü).
 
-## Idee
+## Lösungsablauf, Teil 1 – Neue Klasse „ShipNameComparer“
 
-Die Sortierregel bekommt eine **eigene Comparer-Klasse**. Das Prinzip ist dasselbe wie bei
+Die Sortierregel bekommt eine eigene Comparer-Klasse. Das Prinzip ist dasselbe wie bei
 `Worker.CompareTo`, nur vergleicht hier eine fremde Klasse zwei Schiffe:
 
 ```csharp
 public class ShipNameComparer : IComparer<Ship>
 {
+    // Rückgabe: < 0 -> x zuerst, 0 -> gleich, > 0 -> y zuerst
     public int Compare(Ship x, Ship y)
     {
         return string.Compare(x.GetName(), y.GetName(), StringComparison.Ordinal);
@@ -19,26 +21,39 @@ public class ShipNameComparer : IComparer<Ship>
 }
 ```
 
-`Compare` liefert eine negative Zahl, wenn `x` vor `y` kommt. In Python entspricht das grob
-`sorted(ships, key=lambda s: s.name)`; C# fragt stattdessen immer zwei Schiffe gegeneinander ab.
+Eigene Klasse statt `IComparable` in `Ship`: Ship bekommt so keine feste Sortierung eingebaut, und
+eine weitere Sortierregel wäre einfach eine weitere Comparer-Klasse. `Ordinal` vergleicht Zeichen
+für Zeichen, unabhängig von der Spracheinstellung des Rechners.
 
-Im Menü kommt `case 3` dazu, und `ReadNumber` erlaubt jetzt `0` bis `3`. Die neue Methode sortiert
-eine **Kopie** der Liste:
+Python: `sorted(ships, key=...)` nach dem Namen. C# fragt stattdessen immer zwei Schiffe
+gegeneinander ab.
+
+## Lösungsablauf, Teil 2 – „PrintShipsByName“ und neuer Menüpunkt
+
+In `Program.Menu.cs` sortiert die neue Methode eine Kopie der Liste:
 
 ```csharp
-List<Ship> sorted = new List<Ship>(_menuShips);   // Python: sorted = list(menu_ships)
-sorted.Sort(new ShipNameComparer());
+private static void PrintShipsByName()
+{
+    List<Ship> sorted = new List<Ship>(_menuShips);
+    sorted.Sort(new ShipNameComparer());
+
+    Console.WriteLine();
+    Console.WriteLine("=== Schiffe nach Name ===");
+    foreach (Ship ship in sorted)
+    {
+        Console.WriteLine("  " + ship.GetDescription());
+    }
+}
 ```
 
-## Warum so
+Im Hauptmenü kommen die Zeile `3  Schiffe nach Name` und `case 3: PrintShipsByName(); break;`
+dazu, und `ReadNumber("Auswahl: ", 0, 3)` erlaubt jetzt `0` bis `3`.
 
-- `Sort` verändert die Liste selbst. Würde man `_menuShips` direkt sortieren, wären die Schiffe
-  unter `Verfügbarkeit ändern` → `Schiffe` danach anders nummeriert (Anforderung 4). Genau das
-  prüft das Szenario `reihenfolge-bleibt`. Die Simulation merkt davon nichts, weil sie die CSV
-  bei jedem Lauf frisch einliest.
-- Eigene Klasse statt `IComparable` in `Ship`: Ship bekommt so keine feste Sortierung eingebaut,
-  und eine weitere Sortierregel wäre einfach eine weitere Comparer-Klasse.
-- `Ordinal` vergleicht Zeichen für Zeichen, unabhängig von der Spracheinstellung des Rechners.
+`Sort` verändert die Liste selbst. Würde man `_menuShips` direkt sortieren, wären die Schiffe unter
+„Verfügbarkeit ändern“ danach anders nummeriert. Genau das prüft das Szenario `reihenfolge-bleibt`.
+
+Python: `sorted_ships = list(menu_ships)` und dann `sorted_ships.sort(...)`.
 
 ## Prüfen
 
